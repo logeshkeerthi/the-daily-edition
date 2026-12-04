@@ -70,17 +70,17 @@ const widths = aspect === 'thumb' ? [64, 128] : [320, 480, 640];
 
   .product-well--square {
     aspect-ratio: 1 / 1;
-    padding: 8%;
+    padding: 6%;
   }
 
   .product-well--portrait {
     aspect-ratio: 4 / 5;
-    padding: 6%;
+    padding: 5%;
   }
 
   .product-well--thumb {
-    width: 64px;
-    height: 64px;
+    width: 56px;
+    height: 56px;
     aspect-ratio: 1 / 1;
     flex-shrink: 0;
     padding: 4px;
@@ -96,14 +96,14 @@ const widths = aspect === 'thumb' ? [64, 128] : [320, 480, 640];
 
   .product-well--expired .product-well__img {
     filter: grayscale(0.75);
-    opacity: 0.78;
+    opacity: 0.72;
   }
 
   .product-well__fallback {
     width: 100%;
     height: 100%;
     background-color: var(--sand);
-    border: 1px dashed var(--rule);
+    border: 1px dashed var(--rule-strong);
     border-radius: var(--radius-well);
     display: flex;
     align-items: center;

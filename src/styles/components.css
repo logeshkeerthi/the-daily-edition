@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Shared Component Primitives
-   Strict restraint: flat surfaces, 1px hairlines, zero gradients/glass/neon
+   Shared Component Primitives — Modern Deal Discovery Platform
+   Crisp elevated cards, bold deal badges, tactile CTAs, zero gimmicks
    ========================================================================== */
 
 /* Buttons */
@@ -9,30 +9,33 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 44px;
-  padding: 10px 16px;
+  min-height: 42px;
+  padding: 9px 16px;
   border: 1px solid transparent;
   border-radius: var(--radius-btn);
   font-family: var(--font-sans);
   font-size: var(--text-ui);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1.2;
   text-align: center;
   text-decoration: none;
   white-space: normal;
+  cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out),
     border-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
+    color var(--dur-fast) var(--ease-out),
+    transform var(--dur-fast) var(--ease-out);
 }
 
 .btn--compact {
-  min-height: 40px;
-  padding: 8px 10px;
+  min-height: 38px;
+  padding: 7px 10px;
   font-size: 0.8125rem;
 }
 
 @media (min-width: 700px) {
   .btn--compact {
+    min-height: 40px;
     padding: 8px 14px;
     font-size: var(--text-sm);
   }
@@ -55,28 +58,30 @@
 }
 
 .btn--secondary {
-  background-color: transparent;
+  background-color: var(--card);
   color: var(--ink);
-  border-color: var(--ink);
+  border-color: var(--rule-strong);
 }
 
 .btn--secondary:hover {
   background-color: var(--sand);
+  border-color: var(--ink);
   color: var(--ink);
 }
 
 .band--ink .btn--secondary {
+  background-color: transparent;
   color: var(--ink-surface-text);
   border-color: var(--ink-surface-muted);
 }
 
 .band--ink .btn--secondary:hover {
-  background-color: rgba(250, 248, 244, 0.1);
+  background-color: rgba(248, 250, 252, 0.1);
   color: var(--ink-surface-text);
 }
 
 .btn:active {
-  transform: scale(0.98);
+  transform: scale(0.985);
 }
 
 .text-link {
@@ -84,9 +89,14 @@
   align-items: center;
   gap: 4px;
   color: var(--indigo);
-  font-weight: 500;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color var(--dur-fast) var(--ease-out);
+}
+
+.text-link:hover {
+  color: var(--indigo-hover);
   text-decoration: underline;
-  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }
 
@@ -94,36 +104,45 @@
   color: var(--marigold);
 }
 
-/* Hairline Surface Card */
+/* Crisp Elevated Card */
 .surface-card {
   background-color: var(--card);
   border: 1px solid var(--rule);
   border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
 }
 
-/* Badges — Maximum 1 per card; Sponsored is strictly a separate disclosure */
+/* Badges */
 .badge {
   display: inline-flex;
   align-items: center;
   padding: 3px 8px;
-  border-radius: var(--radius-well);
+  border-radius: var(--radius-sm);
   font-family: var(--font-sans);
-  font-size: var(--text-kicker);
-  font-weight: 600;
+  font-size: 0.7rem;
+  font-weight: 700;
   line-height: 1.25;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
 }
 
+.badge--discount {
+  background-color: var(--deal-solid-bg);
+  color: var(--deal-solid-text);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
 .badge--editors-pick {
-  background-color: var(--marigold);
-  color: var(--marigold-ink);
+  background-color: var(--marigold-tint);
+  color: var(--marigold);
+  border: 1px solid rgba(217, 119, 6, 0.35);
 }
 
 .badge--price-drop {
-  background-color: var(--card);
+  background-color: var(--deal-tint);
   color: var(--deal);
-  border: 1px solid var(--deal);
+  border: 1px solid var(--deal-border);
 }
 
 .badge--sponsored {
@@ -144,32 +163,33 @@
 
 .price-current {
   font-size: 1.25rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--ink);
+  letter-spacing: -0.02em;
 }
 
 .price-current--lg {
-  font-size: clamp(1.65rem, 1.35rem + 1vw, 2rem);
+  font-size: clamp(1.6rem, 1.3rem + 1vw, 2.05rem);
 }
 
 .price-mrp {
   font-size: var(--text-sm);
-  color: var(--ink-2);
+  color: var(--muted-state);
   text-decoration: line-through;
 }
 
 .price-discount {
-  font-size: var(--text-sm);
-  font-weight: 600;
+  font-size: var(--text-xs);
+  font-weight: 700;
   color: var(--deal);
 }
 
 /* Affiliate & Editorial Disclosure Bar */
 .disclosure-bar {
-  padding: 10px 14px;
+  padding: 9px 12px;
   background-color: var(--sand);
   border: 1px solid var(--rule);
-  border-radius: var(--radius-well);
+  border-radius: var(--radius-sm);
   font-size: var(--text-xs);
   line-height: 1.45;
   color: var(--ink-2);
@@ -177,13 +197,13 @@
 
 .disclosure-bar a {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 /* Breadcrumbs */
 .breadcrumbs {
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   font-size: var(--text-xs);
   color: var(--ink-2);
 }
@@ -203,7 +223,7 @@
 }
 
 .breadcrumbs li + li::before {
-  content: '›';
+  content: '/';
   color: var(--muted-state);
 }
 
@@ -219,7 +239,7 @@
 
 .breadcrumbs [aria-current='page'] {
   color: var(--ink);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 /* Filter Pills & Native <details> Filter Panel */
@@ -228,7 +248,7 @@
   align-items: center;
   gap: 6px;
   min-height: 36px;
-  padding: 6px 14px;
+  padding: 6px 13px;
   border: 1px solid var(--rule);
   border-radius: var(--radius-pill);
   background-color: var(--card);
@@ -236,13 +256,15 @@
   font-size: var(--text-sm);
   font-weight: 500;
   text-decoration: none;
+  white-space: nowrap;
   transition: border-color var(--dur-fast) var(--ease-out),
-    background-color var(--dur-fast) var(--ease-out);
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
 }
 
 .pill:hover {
-  border-color: var(--ink);
-  color: var(--ink);
+  border-color: var(--indigo);
+  color: var(--indigo);
 }
 
 .pill[aria-pressed='true'],
@@ -254,15 +276,15 @@
 
 .pill__count {
   font-size: var(--text-xs);
-  opacity: 0.78;
+  opacity: 0.72;
   font-variant-numeric: tabular-nums;
 }
 
 .filter-panel {
-  background-color: var(--sand);
+  background-color: var(--card);
   border: 1px solid var(--rule);
   border-radius: var(--radius-card);
-  padding: 12px 16px;
+  padding: 10px 14px;
 }
 
 .filter-panel > summary {
@@ -280,26 +302,26 @@
   display: none;
 }
 
-/* Editorial Inputs */
+/* Inputs */
 .input-field {
-  min-height: 44px;
+  min-height: 42px;
   padding: 8px 12px;
   background-color: var(--card);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--rule-strong);
   border-radius: var(--radius-btn);
   font-size: var(--text-ui);
   color: var(--ink);
 }
 
 .input-field::placeholder {
-  color: var(--ink-2);
+  color: var(--muted-state);
 }
 
 .input-field:focus {
   border-color: var(--indigo);
 }
 
-/* Editorial Tables */
+/* Tables */
 .table-wrap {
   width: 100%;
   overflow-x: auto;
@@ -317,7 +339,7 @@
 
 .editorial-table th,
 .editorial-table td {
-  padding: 12px 14px;
+  padding: 11px 14px;
   border-bottom: 1px solid var(--rule);
   vertical-align: top;
 }
@@ -340,7 +362,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  margin-top: 40px;
+  margin-top: 32px;
 }
 
 .pagination__link {
@@ -351,27 +373,29 @@
   min-height: 40px;
   padding: 0 12px;
   border: 1px solid var(--rule);
-  border-radius: var(--radius-well);
+  border-radius: var(--radius-btn);
   background-color: var(--card);
   color: var(--ink);
   font-size: var(--text-sm);
-  font-weight: 500;
+  font-weight: 600;
   text-decoration: none;
+  transition: border-color var(--dur-fast) var(--ease-out);
 }
 
 .pagination__link:hover {
-  border-color: var(--ink);
+  border-color: var(--indigo);
+  color: var(--indigo);
 }
 
 .pagination__link[aria-current='page'] {
-  background-color: var(--ink);
-  border-color: var(--ink);
-  color: var(--paper);
+  background-color: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 /* Reserved AdSlot Styling (only rendered when adsenseEnabled === true) */
 .ad-slot {
-  margin-block: 32px;
+  margin-block: 28px;
   padding: 16px;
   background-color: var(--sand);
   border: 1px solid var(--rule);

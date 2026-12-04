@@ -132,7 +132,15 @@ const breadcrumbs = [
 
     <div class="product-summary__pricing">
       <PriceDisplay price={product.price} originalPrice={product.originalPrice} size="lg" />
-      <SavingsDisplay price={product.price} originalPrice={product.originalPrice} showAmount={true} />
+      {product.savings && !product.expired && (
+        <span class="badge badge--discount price-numerals">&minus;{product.savings.percent}% OFF</span>
+      )}
+      <SavingsDisplay
+        price={product.price}
+        originalPrice={product.originalPrice}
+        showAmount={true}
+        hidePercent={true}
+      />
     </div>
 
     <PriceCheckedTimestamp priceCheckedAt={product.priceCheckedAt} />

@@ -1,17 +1,22 @@
 /**
- * Light / dark theme toggle with localStorage persistence and system preference fallback.
- * Initial theme attribute is applied synchronously in BaseLayout <head> to prevent FOUC.
+ * Dual-theme controller: Dark Mode default + optional Light Mode toggle.
+ *
+ * Behaviour:
+ *  - Dark mode is always the default for first-time visitors (never overridden by OS light mode).
+ *  - User selection is persisted in localStorage under `tde-theme` and restored synchronously
+ *    in BaseLayout <head> before first paint to prevent theme flash.
+ *  - Syncs all `[data-theme-toggle]` buttons (header + mobile navigation drawer).
  */
 
 const STORAGE_KEY = 'tde-theme';
 
 const getEffectiveTheme = () => {
   const attr = document.documentElement.getAttribute('data-theme');
-  return attr === 'dark' ? 'dark' : 'light';
+  return attr === 'light' ? 'light' : 'dark';
 };
 
 const applyTheme = (theme, persist = false) => {
-  const normalized = theme === 'dark' ? 'dark' : 'light';
+  const normalized = theme === 'light' ? 'light' : 'dark';
   document.documentElement.setAttribute('data-theme', normalized);
 
   if (persist) {
@@ -22,15 +27,18 @@ const applyTheme = (theme, persist = false) => {
     }
   }
 
+  const isDark = normalized === 'dark';
+  const actionLabel = isDark ? 'Switch to light theme' : 'Switch to dark theme';
   const buttons = document.querySelectorAll('[data-theme-toggle]');
   for (const btn of buttons) {
-    const isDark = normalized === 'dark';
-    btn.setAttribute('aria-pressed', String(isDark));
-    btn.setAttribute(
-      'aria-label',
-      isDark ? 'Switch to light theme' : 'Switch to dark theme'
-    );
-    btn.setAttribute('title', isDark ? 'Switch to light theme' : 'Switch to dark theme');
+    btn.setAttribute('aria-pressed', String(!isDark));
+    btn.setAttribute('aria-label', actionLabel);
+    btn.setAttribute('title', actionLabel);
+
+    const statusText = btn.querySelector('[data-theme-label]');
+    if (statusText) {
+      statusText.textContent = isDark ? 'Dark mode · Switch to Light' : 'Light mode · Switch to Dark';
+    }
   }
 };
 
@@ -42,21 +50,6 @@ const initTheme = () => {
     btn.addEventListener('click', () => {
       const next = getEffectiveTheme() === 'dark' ? 'light' : 'dark';
       applyTheme(next, true);
-    });
-  }
-
-  if (window.matchMedia) {
-    const media = window.matchMedia('(prefers-color-scheme: dark)');
-    media.addEventListener('change', (event) => {
-      let stored = null;
-      try {
-        stored = localStorage.getItem(STORAGE_KEY);
-      } catch {
-        stored = null;
-      }
-      if (stored !== 'light' && stored !== 'dark') {
-        applyTheme(event.matches ? 'dark' : 'light', false);
-      }
     });
   }
 };

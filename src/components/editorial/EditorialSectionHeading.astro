@@ -14,14 +14,13 @@ const {
   linkLabel,
   linkHref,
   headingId,
-  dot = true,
 } = Astro.props;
 ---
 
 <div class="editorial-heading">
   <div class="editorial-heading__left">
     {kicker && <p class="kicker">{kicker}</p>}
-    <h2 id={headingId} class:list={[{ 'heading-dot': dot }]}>{title}</h2>
+    <h2 id={headingId} class="editorial-heading__title">{title}</h2>
   </div>
 
   {linkLabel && linkHref && (
@@ -37,14 +36,18 @@ const {
     flex-wrap: wrap;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 12px 24px;
-    margin-bottom: clamp(20px, 2.5vw, 32px);
+    gap: 8px 20px;
+    margin-bottom: clamp(14px, 1.8vw, 22px);
   }
 
   .editorial-heading__left {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 3px;
+  }
+
+  .editorial-heading__title {
+    margin: 0;
   }
 
   .editorial-heading__action {

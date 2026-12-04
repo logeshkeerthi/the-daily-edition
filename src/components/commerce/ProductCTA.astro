@@ -8,6 +8,7 @@ interface Props {
   expired?: boolean;
   fullWidth?: boolean;
   compact?: boolean;
+  label?: string;
 }
 
 const {
@@ -17,18 +18,23 @@ const {
   expired = false,
   fullWidth = false,
   compact = false,
+  label,
 } = Astro.props;
 
-const buttonText = expired
-  ? compact
-    ? `Current price at ${storeName}`
-    : `Check current price at ${storeName}`
-  : `View at ${storeName}`;
+const buttonText =
+  label ??
+  (expired
+    ? compact
+      ? `Check ${storeName}`
+      : `Check current price at ${storeName}`
+    : compact
+      ? 'View Deal'
+      : `View Deal at ${storeName}`);
 ---
 
 <AffiliateLink
   href={href}
-  label={`${buttonText} for ${productTitle} (opens in a new tab)`}
+  label={`${buttonText} — ${productTitle} on ${storeName} (opens in a new tab)`}
   class:list={[
     'btn',
     expired ? 'btn--secondary' : 'btn--primary',

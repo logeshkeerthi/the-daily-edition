@@ -3,9 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import EditorialSectionHeading from '../components/editorial/EditorialSectionHeading.astro';
 import BuyingGuideCard from '../components/editorial/BuyingGuideCard.astro';
 import ComparisonCard from '../components/editorial/ComparisonCard.astro';
-import FeatureProductCard from '../components/commerce/FeatureProductCard.astro';
+import FeaturedDealCard from '../components/commerce/FeaturedDealCard.astro';
 import StandardProductCard from '../components/commerce/StandardProductCard.astro';
-import CompactProductRow from '../components/commerce/CompactProductRow.astro';
+import ProductImage from '../components/commerce/ProductImage.astro';
 import AffiliateDisclosure from '../components/commerce/AffiliateDisclosure.astro';
 import EmptyState from '../components/common/EmptyState.astro';
 import AdSlot from '../components/monetization/AdSlot.astro';
@@ -25,176 +25,185 @@ import {
 } from '../lib/editorial';
 
 const catalog = getPublicCatalogView();
-
 const allActive = catalog.getActiveProducts();
 const hasActiveCatalogue = allActive.length > 0;
 
-// Editor's Selection & Hero Featured: strictly products explicitly assigned to `homepage-featured`
-// (never auto-promotes unplaced deals).
-const homepageFeaturedPool = catalog.getProductsByPlacement('homepage-featured');
-const heroPick = homepageFeaturedPool[0] ?? null;
-const editorsSelection = homepageFeaturedPool
-  .filter((p) => !heroPick || p.id !== heroPick.id)
-  .slice(0, 4);
+// 1. Featured Deals: explicitly assigned to `homepage-featured` (max 4, shown immediately above the fold)
+const featuredDeals = catalog.getProductsByPlacement('homepage-featured').slice(0, 4);
+const shownIds = new Set(featuredDeals.map((p) => p.id));
 
-// Daily Deals: explicit `daily-deals` placement first, falling back to deterministic
-// `checked-desc` ordering across active published deals (never invented popularity rankings).
-const dailyDealsRaw = catalog.getProductsByPlacement('daily-deals');
-const dailyDeals = (dailyDealsRaw.length > 0 ? dailyDealsRaw : sortProducts(allActive, 'checked-desc'))
-  .filter((p) => !heroPick || p.id !== heroPick.id)
+// 2. Latest Deals: `daily-deals` placement (falling back to deterministic checked-desc), zero duplicates
+const dailyPool = catalog.getProductsByPlacement('daily-deals');
+const latestDeals = (dailyPool.length > 0 ? dailyPool : sortProducts(allActive, 'checked-desc'))
+  .filter((p) => !shownIds.has(p.id))
   .slice(0, 8);
+for (const p of latestDeals) shownIds.add(p.id);
 
-const recentDeals = sortProducts(allActive, 'newest').slice(0, 8);
+// 3. Editor's Selection & Top Verified Savings: unshown `editors-selection` items first,
+// then highest verified discount % across remaining non-sponsored deals (never fabricated popularity)
+const unshownEditorial = catalog
+  .getProductsByPlacement('editors-selection')
+  .filter((p) => !shownIds.has(p.id));
+const unshownTopSavings = sortProducts(
+  allActive.filter((p) => !shownIds.has(p.id) && !p.sponsored),
+  'discount-desc'
+).filter((p) => !unshownEditorial.some((e) => e.id === p.id));
+const standoutDeals = [...unshownEditorial, ...unshownTopSavings].slice(0, 4);
 
+// 4. Categories (with real product thumbnails from each category's active catalogue)
 const categories = getCategories();
-const featuredCategories = categories.filter((c) => c.featured);
-const secondaryCategories = categories.filter((c) => !c.featured);
 const categoryCounts = catalog.getCategoryDealCounts();
+const categoryCards = categories.map((cat) => {
+  const catProducts = catalog.getProductsByCategory(cat.slug);
+  return {
+    ...cat,
+    count: categoryCounts[cat.slug] ?? 0,
+    leadProduct: catProducts[0] ?? null,
+  };
+});
 
-// Budget discovery: only show brackets with enough active deals (>= 8, matching SEO indexability threshold)
+// 5. Useful Budget Brackets (>= 8 active deals, matching SEO indexability threshold)
 const MIN_USEFUL_BUDGET_DEALS = 8;
 const usefulBudgets = getBudgets()
   .map((b) => ({ ...b, count: catalog.getProductsByBudget(b.maxPrice).length }))
   .filter((b) => b.count >= MIN_USEFUL_BUDGET_DEALS);
 
-// Stores: display only stores with active public catalogue deals
+// 6. Active Stores (only stores with > 0 active deals)
 const storeCounts = catalog.getStoreDealCounts();
 const activeStores = getStores()
   .map((s) => ({ ...s, count: storeCounts[s.slug] ?? 0 }))
   .filter((s) => s.count > 0);
 
-const editionDate = new Intl.DateTimeFormat(siteConfig.lang, {
-  weekday: 'long',
-  day: 'numeric',
-  month: 'long',
-  year: 'numeric',
-}).format(new Date());
-
-const hasEditorsSelection = editorsSelection.length > 0;
-const hasRecentDeals = recentDeals.length > 0;
-const hasUsefulBudgets = usefulBudgets.length > 0;
-const hasActiveStores = activeStores.length > 0;
-
+// 7. Published / Eligible Editorial Guides & Comparisons
 const categoryMap = new Map(categories.map((c) => [c.slug, c.name]));
 const publishedGuides = (await getPublishedGuides())
-  .slice(0, 3)
+  .slice(0, 2)
   .map((g) => toGuideCard(g, categoryMap.get(g.data.category)));
-const publishedComparisons = (await getResolvedComparisons()).slice(0, 3);
-const hasPublishedComparisons = publishedComparisons.length > 0;
+const publishedComparisons = (await getResolvedComparisons()).slice(0, 2);
+
+const hasFeaturedDeals = featuredDeals.length > 0;
+const hasLatestDeals = latestDeals.length > 0;
+const hasStandoutDeals = standoutDeals.length > 0;
+const hasUsefulBudgets = usefulBudgets.length > 0;
+const hasActiveStores = activeStores.length > 0;
+const hasEditorialContent = publishedGuides.length > 0 || publishedComparisons.length > 0;
 ---
 
 <BaseLayout
   title={siteConfig.brandName}
-  description="Hand-checked Indian deals, honest product discovery, and clear buying guidance from The Daily Edition."
+  description="Discover curated Indian deals, verified savings, and practical buying guides across electronics, home, fashion, and appliances."
   canonicalPath="/"
   noindex={false}
 >
-  <!-- 1. Editorial Hero & Featured Story -->
-  <section class="band band--paper hero-band">
+  <!-- 1. PRODUCT-FIRST OPENING VIEWPORT: Compact Title + Category Quick-Bar + Featured Deals -->
+  <section class="band band--paper opening-band" aria-labelledby="opening-heading">
     <div class="container">
-      <div class="split-7-5 hero-grid">
-        <div class="hero-copy stack-md">
-          <p class="kicker dateline">{editionDate}</p>
-          <h1 class="heading-dot">Worth buying today</h1>
-          <p class="editorial-deck">
-            Hand-checked deals, calm product comparisons, and transparent buying guides edited for Indian shoppers.
-          </p>
-          <div class="hero-actions">
-            <a href="/deals/" class="btn btn--primary">Browse all deals &rarr;</a>
-            <a href="#shop-by-category" class="btn btn--secondary">Explore categories</a>
-          </div>
-          <AffiliateDisclosure compact={true} />
-        </div>
-
-        <div class="hero-feature">
-          {heroPick ? (
-            <FeatureProductCard
-              product={heroPick}
-              eager={true}
-              kickerLabel="Featured pick"
-              layout="stacked"
-            />
-          ) : (
-            <div class="surface-card hero-dispatch stack-md">
-              <p class="kicker">Today&rsquo;s Edition</p>
-              <h2 class="hero-dispatch__title">Verified deals publish here as editors check live store pricing.</h2>
-              <p class="text-muted">
-                Every listing is reviewed manually for genuine price drops, retailer clarity, and Indian warranty relevance before going live.
-              </p>
-              <div class="hero-dispatch__links">
-                <a href="/category/electronics/" class="text-link">Electronics &rarr;</a>
-                <a href="/category/home-kitchen/" class="text-link">Home &amp; Kitchen &rarr;</a>
-                <a href="/store/" class="text-link">Supported stores &rarr;</a>
-              </div>
-            </div>
+      <div class="opening-bar">
+        <div class="opening-bar__title-group">
+          <h1 id="opening-heading" class="opening-bar__title">Today&rsquo;s Best Deals</h1>
+          {hasActiveCatalogue && (
+            <span class="opening-bar__count price-numerals">
+              {allActive.length} active {allActive.length === 1 ? 'deal' : 'deals'}
+            </span>
           )}
         </div>
+        <a href="/deals/" class="text-link opening-bar__all">
+          View all deals &rarr;
+        </a>
       </div>
-    </div>
-  </section>
 
-  <!-- 2. Daily Deals -->
-  <section class="band band--paper daily-deals-band" aria-labelledby="daily-deals-heading">
-    <div class="container">
-      <EditorialSectionHeading
-        headingId="daily-deals-heading"
-        kicker="Manually checked reductions"
-        title="Daily Deals"
-        linkLabel={allActive.length > 0 ? `All ${allActive.length} deals` : 'View deals index'}
-        linkHref="/deals/"
-      />
+      {/* Mobile inline search bar (desktop/tablet already have search in the header) */}
+      {siteConfig.features?.searchEnabled && (
+        <form action="/search/" method="get" role="search" class="mobile-home-search">
+          <label for="mobile-home-search-input" class="sr-only">Search deals, brands, or stores</label>
+          <svg class="mobile-home-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+            <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <input
+            id="mobile-home-search-input"
+            type="search"
+            name="q"
+            class="mobile-home-search__input"
+            placeholder="Search deals, brands, stores…"
+            autocomplete="off"
+          />
+          <button type="submit" class="mobile-home-search__btn">Search</button>
+        </form>
+      )}
 
-      {dailyDeals.length > 0 ? (
-        <div class="grid grid--products">
-          {dailyDeals.map((product) => (
-            <StandardProductCard product={product} />
+      {/* Horizontal quick-access category strip */}
+      <nav class="cat-strip" aria-label="Quick category links">
+        <ul class="cat-strip__list">
+          <li>
+            <a href="/deals/" class="pill pill--active">
+              <span>All Deals</span>
+              {hasActiveCatalogue && <span class="pill__count">{allActive.length}</span>}
+            </a>
+          </li>
+          {categoryCards.map((cat) => (
+            <li>
+              <a href={`/category/${cat.slug}/`} class="pill">
+                <span>{cat.name}</span>
+                {hasActiveCatalogue && <span class="pill__count">{cat.count}</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {/* Immediate Featured Deals above the fold */}
+      {hasFeaturedDeals ? (
+        <div class="featured-grid grid grid--2" aria-label="Featured deals">
+          {featuredDeals.map((product, index) => (
+            <FeaturedDealCard product={product} eager={index < 2} />
           ))}
         </div>
       ) : (
         <EmptyState
-          kicker="Daily Deals"
+          kicker="Today&rsquo;s Deals"
           heading="No published deals in today&rsquo;s edition yet."
-          message="We publish deals only after an editor verifies the current price on the retailer site. Browse our categories, budget brackets, or supported Indian stores below."
+          message="We publish deals only after an editor reviews live pricing and retailer details. Explore departments or supported stores below."
           actions={[
-            { label: 'Explore categories', href: '#shop-by-category', primary: true },
-            { label: 'Browse stores', href: '/store/' },
+            { label: 'Browse categories', href: '#shop-by-category', primary: true },
+            { label: 'Supported stores', href: '/store/' },
           ]}
         />
       )}
 
-      <AdSlot placement="leaderboard" />
+      <div class="opening-disclosure">
+        <AffiliateDisclosure compact={true} />
+      </div>
     </div>
   </section>
 
-  <!-- 3. Editor's Selection (strictly products assigned to `homepage-featured`) -->
-  {hasEditorsSelection && (
-    <section class="band band--sand" aria-labelledby="editors-selection-heading">
+  <!-- 2. LATEST DEALS GRID (4-col desktop, 3-col tablet, 2-col mobile — zero duplicates) -->
+  {hasLatestDeals && (
+    <section class="band band--sand" aria-labelledby="latest-deals-heading">
       <div class="container">
         <EditorialSectionHeading
-          headingId="editors-selection-heading"
-          kicker="Independent editorial standouts"
-          title="Editor&rsquo;s Selection"
-          linkLabel="See all deals"
+          headingId="latest-deals-heading"
+          kicker="Fresh reductions"
+          title="Latest Deals"
+          linkLabel={`Browse all ${allActive.length} deals`}
           linkHref="/deals/"
         />
-        <div
-          class:list={[
-            'grid',
-            editorsSelection.length <= 3 ? 'grid--3' : 'grid--products',
-          ]}
-        >
-          {editorsSelection.map((product) => (
-            <StandardProductCard product={product} />
+
+        <div class="grid grid--products">
+          {latestDeals.map((product, index) => (
+            <StandardProductCard product={product} loading={index < 4 ? 'eager' : 'lazy'} />
           ))}
         </div>
+
+        <AdSlot placement="leaderboard" />
       </div>
     </section>
   )}
 
-  <!-- 4 & 5. Shop by Category & Budget Discovery -->
+  <!-- 3. SHOP BY CATEGORY & USEFUL BUDGET BRACKETS -->
   <section
     id="shop-by-category"
-    class:list={['band', hasEditorsSelection ? 'band--paper' : 'band--sand']}
+    class:list={['band', hasLatestDeals ? 'band--paper' : 'band--sand']}
     aria-labelledby="categories-heading"
   >
     <div class="container stack-lg">
@@ -207,244 +216,178 @@ const hasPublishedComparisons = publishedComparisons.length > 0;
           linkHref="/deals/"
         />
 
-        <div class="category-layout">
-          <div class="grid grid--3 category-tiles">
-            {featuredCategories.map((cat) => {
-              const count = categoryCounts[cat.slug] ?? 0;
-              return (
-                <a href={`/category/${cat.slug}/`} class="category-tile surface-card">
-                  <div class="category-tile__top">
-                    <span class="kicker">Category</span>
-                    {hasActiveCatalogue && (
-                      <span class="category-tile__count price-numerals">
-                        {count} {count === 1 ? 'deal' : 'deals'}
-                      </span>
-                    )}
-                  </div>
-                  <h3 class="category-tile__name">{cat.name}</h3>
-                  <p class="category-tile__desc">{cat.description}</p>
-                  <span class="category-tile__arrow" aria-hidden="true">Explore &rarr;</span>
-                </a>
-              );
-            })}
-          </div>
-
-          {secondaryCategories.length > 0 && (
-            <aside class="category-index surface-card" aria-label="More categories">
-              <p class="kicker category-index__title">More categories</p>
-              <ul class="category-index__list">
-                {secondaryCategories.map((cat) => {
-                  const count = categoryCounts[cat.slug] ?? 0;
-                  return (
-                    <li>
-                      <a href={`/category/${cat.slug}/`} class="category-index__link">
-                        <span>{cat.name}</span>
-                        {hasActiveCatalogue && (
-                          <span class="price-numerals text-muted">{count}</span>
-                        )}
-                      </a>
-                    </li>
-                  );
-                })}
-              </ul>
-            </aside>
-          )}
+        <div class="cat-grid">
+          {categoryCards.map((cat) => (
+            <a href={`/category/${cat.slug}/`} class="cat-card surface-card">
+              {cat.leadProduct && (
+                <div class="cat-card__thumb">
+                  <ProductImage
+                    src={cat.leadProduct.image}
+                    alt={cat.leadProduct.imageAlt || cat.name}
+                    aspect="thumb"
+                  />
+                </div>
+              )}
+              <div class="cat-card__body">
+                <div class="cat-card__head">
+                  <h3 class="cat-card__name">{cat.name}</h3>
+                  {hasActiveCatalogue && (
+                    <span class="cat-card__count price-numerals">
+                      {cat.count} {cat.count === 1 ? 'deal' : 'deals'}
+                    </span>
+                  )}
+                </div>
+                <p class="cat-card__desc">{cat.description}</p>
+              </div>
+              <span class="cat-card__arrow" aria-hidden="true">&rarr;</span>
+            </a>
+          ))}
         </div>
       </div>
 
       {hasUsefulBudgets && (
-        <>
-          <hr class="hairline" />
-
-          <div aria-labelledby="budget-heading">
-            <div class="budget-header">
-              <div>
-                <p class="kicker">Indian price brackets</p>
-                <h2 id="budget-heading" class="heading-dot budget-heading">Shop by Budget</h2>
-              </div>
-              <p class="text-muted budget-sub">Quick entry points calibrated for everyday INR budgets.</p>
-            </div>
-
-            <ul class="budget-list">
-              {usefulBudgets.map((b) => (
-                <li>
-                  <a href={`/budget/${b.slug}/`} class="budget-chip surface-card">
-                    <span class="budget-chip__label price-numerals">{b.label}</span>
-                    <span class="budget-chip__count price-numerals">
-                      {b.count} {b.count === 1 ? 'deal' : 'deals'}
-                    </span>
-                  </a>
-                </li>
-              ))}
-            </ul>
+        <div class="budget-bar" aria-labelledby="budget-heading">
+          <div class="budget-bar__header">
+            <h2 id="budget-heading" class="budget-bar__title">Shop by Budget</h2>
+            <p class="text-muted budget-bar__sub">Quick price brackets for Indian shoppers</p>
           </div>
-        </>
+          <ul class="budget-list">
+            {usefulBudgets.map((b) => (
+              <li>
+                <a href={`/budget/${b.slug}/`} class="budget-chip surface-card">
+                  <span class="budget-chip__label price-numerals">{b.label}</span>
+                  <span class="budget-chip__count price-numerals">
+                    {b.count} {b.count === 1 ? 'deal' : 'deals'}
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </div>
   </section>
 
-  <!-- 6. Buying Guides (Single Dark Editorial Showcase Band) -->
-  <section class="band band--ink" aria-labelledby="buying-guides-heading">
+  <!-- 4. EDITOR'S SELECTION & STANDOUT SAVINGS (Non-sponsored, zero fabricated popularity) -->
+  {hasStandoutDeals && (
+    <section class="band band--sand" aria-labelledby="standout-deals-heading">
+      <div class="container">
+        <EditorialSectionHeading
+          headingId="standout-deals-heading"
+          kicker="Editorial selection &amp; top savings"
+          title="Standout Price Drops"
+          linkLabel="See full catalogue"
+          linkHref="/deals/"
+        />
+
+        <div class="grid grid--products">
+          {standoutDeals.map((product) => (
+            <StandardProductCard product={product} />
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <!-- 5. BUYING GUIDES & COMPARISONS (Dark Editorial Band — only real/active editorial) -->
+  <section class="band band--ink" aria-labelledby="editorial-heading">
     <div class="container">
       <EditorialSectionHeading
-        headingId="buying-guides-heading"
-        kicker="Research &amp; methodology"
-        title="Buying Guides"
+        headingId="editorial-heading"
+        kicker="Research &amp; comparisons"
+        title="Buying Guides &amp; Verdicts"
         linkLabel="All buying guides"
         linkHref="/guides/"
       />
 
-      {publishedGuides.length > 0 ? (
-        <div class:list={['grid', publishedGuides.length === 2 ? 'grid--2' : 'grid--3']}>
-          {publishedGuides.map((guide) => (
-            <BuyingGuideCard guide={guide} darkSurface={true} />
-          ))}
+      {hasEditorialContent ? (
+        <div class="editorial-showcase">
+          {publishedGuides.length > 0 && (
+            <div class="editorial-showcase__guides">
+              {publishedGuides.map((guide) => (
+                <BuyingGuideCard guide={guide} darkSurface={true} />
+              ))}
+            </div>
+          )}
+
+          {publishedComparisons.length > 0 && (
+            <div class="editorial-showcase__compare">
+              {publishedComparisons.map((item) => (
+                <ComparisonCard
+                  title={item.entry.data.title}
+                  href={`/compare/${item.entry.id}/`}
+                  verdict={item.entry.data.verdict}
+                  productA={item.productA}
+                  productB={item.productB}
+                />
+              ))}
+            </div>
+          )}
         </div>
       ) : (
-        <div class="split-7-5 guides-desk">
-          <div class="guides-desk__lead stack-md">
-            <p class="kicker">Editorial Desk</p>
-            <h3 class="guides-desk__title">Practical buying guides written for Indian homes, voltage standards, and warranty realities.</h3>
-            <p class="editorial-deck">
-              Our inaugural long-form guides—covering commuter ANC headphones, 750W mixer grinders, HEPA air purifiers, and GaN chargers—are in editorial review.
-            </p>
-            <div class="guides-desk__links">
-              <a href="/guides/" class="btn btn--secondary">Explore buying guides</a>
-              <a href="/category/electronics/" class="btn btn--secondary">Electronics deals</a>
-            </div>
+        <div class="grid grid--3 editorial-pillars">
+          <div class="editorial-pillar">
+            <span class="kicker">01 &middot; Selection</span>
+            <h3>Outcome-first recommendations</h3>
+            <p>Practical buying guides tailored for Indian voltage standards, spares, and warranty support.</p>
           </div>
-
-          <div class="guides-desk__list">
-            <div class="guides-desk__item">
-              <span class="kicker">01 &middot; Selection</span>
-              <h4>Outcome-first recommendations</h4>
-              <p>Focused on daily usability, repairability, and spare-part access in India rather than spec-sheet hype.</p>
-            </div>
-            <div class="guides-desk__item">
-              <span class="kicker">02 &middot; Pricing</span>
-              <h4>Realistic street-price context</h4>
-              <p>Every guide links directly to our verified catalogue so noted prices and check dates stay transparent.</p>
-            </div>
-            <div class="guides-desk__item">
-              <span class="kicker">03 &middot; Independence</span>
-              <h4>Zero pay-to-rank picks</h4>
-              <p>Affiliate commissions never influence rankings; sponsored placements are always disclosed separately.</p>
-            </div>
+          <div class="editorial-pillar">
+            <span class="kicker">02 &middot; Pricing</span>
+            <h3>Transparent savings math</h3>
+            <p>Discounts appear only when a valid higher MRP is recorded—never inflated or fabricated.</p>
+          </div>
+          <div class="editorial-pillar">
+            <span class="kicker">03 &middot; Independence</span>
+            <h3>Zero pay-to-rank picks</h3>
+            <p>Sponsored placements are clearly disclosed and excluded from editorial selection shelves.</p>
           </div>
         </div>
       )}
     </div>
   </section>
 
-  <!-- 7. Product Comparisons (shown only when published non-sample comparisons exist) -->
-  {hasPublishedComparisons && (
-    <section class="band band--paper" aria-labelledby="comparisons-heading">
-      <div class="container">
-        <EditorialSectionHeading
-          headingId="comparisons-heading"
-          kicker="Side-by-side verdicts"
-          title="Product Comparisons"
-          linkLabel="All comparisons"
-          linkHref="/compare/"
-        />
-
-        <div class:list={['grid', publishedComparisons.length === 1 ? 'grid--2' : 'grid--3']}>
-          {publishedComparisons.map((item) => (
-            <ComparisonCard
-              title={item.entry.data.title}
-              href={`/compare/${item.entry.id}/`}
-              verdict={item.entry.data.verdict}
-              productA={item.productA}
-              productB={item.productB}
-            />
-          ))}
-        </div>
-      </div>
-    </section>
-  )}
-
-  <!-- 8. Recently Added Deals (shown only when published active deals exist) -->
-  {hasRecentDeals && (
-    <section class="band band--sand" aria-labelledby="recent-deals-heading">
-      <div class="container">
-        <EditorialSectionHeading
-          headingId="recent-deals-heading"
-          kicker="Latest additions"
-          title="Recently Added"
-          linkLabel="Full catalogue"
-          linkHref="/deals/"
-        />
-
-        <div class="recent-grid">
-          {recentDeals.map((product) => (
-            <CompactProductRow product={product} />
-          ))}
-        </div>
-      </div>
-    </section>
-  )}
-
-  <!-- Stores Directory Strip (only stores with active deals) & How We Pick -->
-  <section
-    class:list={[
-      'band',
-      hasRecentDeals || !hasPublishedComparisons ? 'band--paper' : 'band--sand',
-    ]}
-    aria-labelledby={hasActiveStores ? 'stores-heading' : 'how-we-pick-heading'}
-  >
+  <!-- 6. BROWSE BY STORE & TRUST STRIP -->
+  <section class="band band--paper" aria-labelledby={hasActiveStores ? 'stores-heading' : 'trust-heading'}>
     <div class="container stack-lg">
       {hasActiveStores && (
-        <>
-          <div>
-            <EditorialSectionHeading
-              headingId="stores-heading"
-              kicker="Supported Indian retailers"
-              title="Browse by Store"
-              linkLabel="All stores"
-              linkHref="/store/"
-            />
-            <ul class="store-strip">
-              {activeStores.map((store) => (
-                <li>
-                  <a href={`/store/${store.slug}/`} class="pill">
-                    <span>{store.name}</span>
-                    <span class="pill__count">{store.count}</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <hr class="hairline" />
-        </>
+        <div>
+          <EditorialSectionHeading
+            headingId="stores-heading"
+            kicker="Retailers"
+            title="Browse by Store"
+            linkLabel="All stores"
+            linkHref="/store/"
+          />
+          <ul class="store-strip">
+            {activeStores.map((store) => (
+              <li>
+                <a href={`/store/${store.slug}/`} class="pill store-pill">
+                  <span>{store.name}</span>
+                  <span class="pill__count">{store.count}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
-      <div>
-        {!hasActiveStores && (
-          <EditorialSectionHeading
-            headingId="how-we-pick-heading"
-            kicker="Editorial standards"
-            title="How We Pick Deals"
-            linkLabel="About our methodology"
-            linkHref="/about/#how-we-work"
-          />
-        )}
-
-        <div class="grid grid--3 trust-strip" aria-label="How we pick deals">
-          <div class="trust-strip__item stack-sm">
-            <span class="kicker">01 &middot; Manual Price Checks</span>
-            <h3>No scraped or fabricated numbers</h3>
-            <p class="text-muted">Every price displays the exact date an editor checked it on the retailer page.</p>
+      <div class="trust-box surface-card" aria-labelledby="trust-heading">
+        <div class="trust-box__head">
+          <h2 id="trust-heading" class="trust-box__title">How we curate deals</h2>
+          <a href="/about/#how-we-work" class="text-link trust-box__link">About our standards &rarr;</a>
+        </div>
+        <div class="grid grid--3 trust-grid">
+          <div class="trust-item">
+            <span class="kicker">01 &middot; No Fake Ratings</span>
+            <p>We never invent star ratings, review counts, live stock badges, or fake countdown timers.</p>
           </div>
-          <div class="trust-strip__item stack-sm">
-            <span class="kicker">02 &middot; Genuine Reductions</span>
-            <h3>Discounts calculated safely</h3>
-            <p class="text-muted">Savings appear only when a valid higher MRP is present—never invented or inflated.</p>
+          <div class="trust-item">
+            <span class="kicker">02 &middot; Verified Math</span>
+            <p>Percentage discounts and rupee savings are calculated strictly from valid higher MRPs.</p>
           </div>
-          <div class="trust-strip__item stack-sm">
-            <span class="kicker">03 &middot; Clear Separation</span>
-            <h3>Editorial picks are never for sale</h3>
-            <p class="text-muted">Sponsored listings are disclosed separately and blocked from Editor&rsquo;s Pick shelves.</p>
+          <div class="trust-item">
+            <span class="kicker">03 &middot; Clear Disclosure</span>
+            <p>Affiliate links are clearly disclosed and never influence which products make Featured Deals.</p>
           </div>
         </div>
       </div>
@@ -452,265 +395,341 @@ const hasPublishedComparisons = publishedComparisons.length > 0;
       <AdSlot placement="end-of-article" />
     </div>
   </section>
-
-  {/* Section 9: Newsletter omitted because siteConfig.newsletterEnabled is false */}
 </BaseLayout>
 
 <style>
-  .hero-band {
-    padding-block: clamp(32px, 4.5vw, 64px);
-    border-bottom: 1px solid var(--rule);
+  /* 1. Opening Product-First Band */
+  .opening-band {
+    padding-top: clamp(16px, 2vw, 24px);
+    padding-bottom: clamp(24px, 3vw, 36px);
   }
 
-  .hero-grid {
-    align-items: center;
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  .hero-dispatch {
-    padding: clamp(22px, 3vw, 32px);
-  }
-
-  .hero-dispatch__title {
-    font-family: var(--font-display);
-    font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.75rem);
-    font-weight: 600;
-    line-height: 1.2;
-  }
-
-  .hero-dispatch__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 18px;
-    padding-top: 6px;
-    font-size: var(--text-sm);
-  }
-
-  .daily-deals-band {
-    padding-top: clamp(36px, 4.5vw, 64px);
-  }
-
-  /* Category Layout */
-  .category-layout {
-    display: grid;
-    gap: var(--card-gap);
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
-
-  @media (min-width: 1100px) {
-    .category-layout {
-      grid-template-columns: minmax(0, 9fr) minmax(240px, 3fr);
-    }
-  }
-
-  .category-tile {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    padding: 20px;
-    text-decoration: none;
-    color: var(--ink);
-    transition: border-color var(--dur-base) var(--ease-out);
-  }
-
-  @media (hover: hover) {
-    .category-tile:hover {
-      border-color: var(--ink);
-      color: var(--ink);
-    }
-  }
-
-  .category-tile__top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .category-tile__count {
-    font-size: var(--text-xs);
-    color: var(--ink-2);
-  }
-
-  .category-tile__name {
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 600;
-    line-height: 1.2;
-  }
-
-  .category-tile__desc {
-    font-size: var(--text-sm);
-    color: var(--ink-2);
-    line-height: 1.5;
-  }
-
-  .category-tile__arrow {
-    margin-top: auto;
-    padding-top: 8px;
-    font-size: var(--text-sm);
-    font-weight: 500;
-    color: var(--indigo);
-  }
-
-  .category-index {
-    padding: 20px;
-  }
-
-  .category-index__title {
-    margin-bottom: 12px;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .category-index__list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-  }
-
-  .category-index__link {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-block: 10px;
-    border-bottom: 1px solid var(--rule);
-    color: var(--ink);
-    font-weight: 500;
-    text-decoration: none;
-  }
-
-  .category-index__list li:last-child .category-index__link {
-    border-bottom: 0;
-    padding-bottom: 0;
-  }
-
-  .category-index__link:hover {
-    color: var(--indigo);
-  }
-
-  /* Budget Discovery */
-  .budget-header {
+  .opening-bar {
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 8px 20px;
-    margin-bottom: 20px;
+    gap: 6px 16px;
+    margin-bottom: 12px;
   }
 
-  .budget-heading {
+  .opening-bar__title-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 12px;
+  }
+
+  .opening-bar__title {
+    font-size: clamp(1.35rem, 1.15rem + 0.85vw, 1.8rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    margin: 0;
+  }
+
+  .opening-bar__count {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: var(--radius-pill);
+    background-color: var(--sand);
+    border: 1px solid var(--rule);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+
+  .opening-bar__all {
+    font-size: var(--text-sm);
+  }
+
+  /* Mobile Inline Search */
+  .mobile-home-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  @media (min-width: 700px) {
+    .mobile-home-search {
+      display: none;
+    }
+  }
+
+  .mobile-home-search__icon {
+    position: absolute;
+    left: 12px;
+    color: var(--muted-state);
+    pointer-events: none;
+  }
+
+  .mobile-home-search__input {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 42px;
+    padding: 0 12px 0 36px;
+    background-color: var(--card);
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-btn);
+    font-size: var(--text-sm);
+    color: var(--ink);
+  }
+
+  .mobile-home-search__input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .mobile-home-search__btn {
+    flex: 0 0 auto;
+    height: 42px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius-btn);
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Scrollable Category Quick-Bar */
+  .cat-strip {
+    margin-bottom: 16px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+
+  .cat-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cat-strip__list {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    list-style: none;
+    padding-bottom: 2px;
+  }
+
+  .featured-grid {
+    margin-bottom: 16px;
+  }
+
+  .opening-disclosure {
     margin-top: 4px;
   }
 
-  .budget-sub {
-    font-size: var(--text-sm);
+  /* 3. Category Cards with Real Product Thumbnails */
+  .cat-grid {
+    display: grid;
+    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 640px) {
+    .cat-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .cat-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+  }
+
+  .cat-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px;
+    text-decoration: none;
+    color: var(--ink);
+    transition: border-color var(--dur-base) var(--ease-out),
+      box-shadow var(--dur-base) var(--ease-out),
+      transform var(--dur-base) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .cat-card:hover {
+      border-color: var(--indigo);
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-1px);
+      color: var(--ink);
+    }
+  }
+
+  .cat-card__thumb {
+    flex-shrink: 0;
+  }
+
+  .cat-card__body {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .cat-card__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .cat-card__name {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .cat-card__count {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    color: var(--indigo);
+    white-space: nowrap;
+  }
+
+  .cat-card__desc {
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+    line-height: 1.45;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .cat-card__arrow {
+    flex-shrink: 0;
+    color: var(--muted-state);
+    font-weight: 600;
+  }
+
+  .cat-card:hover .cat-card__arrow {
+    color: var(--indigo);
+  }
+
+  /* Budget Discovery Bar */
+  .budget-bar {
+    padding-top: 20px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .budget-bar__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px 16px;
+  }
+
+  .budget-bar__title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .budget-bar__sub {
+    font-size: var(--text-xs);
   }
 
   .budget-list {
     list-style: none;
     display: grid;
     gap: 12px;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
   }
 
   .budget-chip {
     display: flex;
-    flex-direction: column;
-    gap: 4px;
-    padding: 16px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 13px 16px;
     text-decoration: none;
     color: var(--ink);
-    transition: border-color var(--dur-base) var(--ease-out);
+    transition: border-color var(--dur-fast) var(--ease-out),
+      box-shadow var(--dur-fast) var(--ease-out);
   }
 
   @media (hover: hover) {
     .budget-chip:hover {
-      border-color: var(--ink);
+      border-color: var(--indigo);
+      box-shadow: var(--shadow-card-hover);
       color: var(--ink);
     }
   }
 
   .budget-chip__label {
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    font-weight: 600;
-    line-height: 1.2;
+    font-size: 1rem;
+    font-weight: 700;
   }
 
   .budget-chip__count {
     font-size: var(--text-xs);
-    color: var(--ink-2);
-  }
-
-  /* Dark Buying Guides Desk */
-  .guides-desk__title {
-    font-family: var(--font-display);
-    font-size: clamp(1.4rem, 1.15rem + 0.8vw, 1.9rem);
     font-weight: 600;
-    line-height: 1.2;
-    color: var(--ink-surface-text);
+    color: var(--indigo);
   }
 
-  .guides-desk__links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    padding-top: 6px;
+  /* 5. Editorial Showcase (Guides + Comparisons) */
+  .editorial-showcase {
+    display: grid;
+    gap: 20px;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
   }
 
-  .guides-desk__list {
-    display: flex;
-    flex-direction: column;
+  @media (min-width: 1024px) {
+    .editorial-showcase {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    }
   }
 
-  .guides-desk__item {
-    padding-block: 16px;
-    border-bottom: 1px solid var(--ink-surface-rule);
+  .editorial-showcase__guides {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 640px) {
+    .editorial-showcase__guides {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .editorial-showcase__compare {
+    display: grid;
+    gap: 16px;
+  }
+
+  .editorial-pillar {
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
 
-  .guides-desk__item:first-child {
-    padding-top: 0;
-  }
-
-  .guides-desk__item:last-child {
-    border-bottom: 0;
-  }
-
-  .guides-desk__item h4 {
+  .editorial-pillar h3 {
     color: var(--ink-surface-text);
   }
 
-  .guides-desk__item p {
+  .editorial-pillar p {
     font-size: var(--text-sm);
     color: var(--ink-surface-muted);
     line-height: 1.55;
   }
 
-  /* Recently Added 2-Column Hairline Rows */
-  .recent-grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    column-gap: 32px;
-    border-top: 1px solid var(--rule);
-  }
-
-  @media (min-width: 960px) {
-    .recent-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  /* Store Strip */
+  /* 6. Stores & Trust Strip */
   .store-strip {
     list-style: none;
     display: flex;
@@ -718,8 +737,44 @@ const hasPublishedComparisons = publishedComparisons.length > 0;
     gap: 10px;
   }
 
-  .trust-strip__item p {
+  .store-pill {
+    font-weight: 600;
+  }
+
+  .trust-box {
+    padding: clamp(18px, 2.5vw, 24px);
+  }
+
+  .trust-box__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .trust-box__title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin: 0;
+  }
+
+  .trust-box__link {
     font-size: var(--text-sm);
-    line-height: 1.55;
+  }
+
+  .trust-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .trust-item p {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    line-height: 1.5;
   }
 </style>

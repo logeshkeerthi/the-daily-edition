@@ -38,7 +38,7 @@ const robotsContent = noindex ? 'noindex, follow' : 'index, follow';
 ---
 
 <!doctype html>
-<html lang={siteConfig.lang}>
+<html lang={siteConfig.lang} data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -46,15 +46,10 @@ const robotsContent = noindex ? 'noindex, follow' : 'index, follow';
       (function () {
         try {
           var stored = localStorage.getItem('tde-theme');
-          var theme =
-            stored === 'dark' || stored === 'light'
-              ? stored
-              : window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
-                ? 'dark'
-                : 'light';
+          var theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
           document.documentElement.setAttribute('data-theme', theme);
         } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
+          document.documentElement.setAttribute('data-theme', 'dark');
         }
       })();
     </script>

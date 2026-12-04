@@ -1,131 +1,164 @@
 /* ==========================================================================
-   The Daily Edition — Design Tokens (Light & Dark Themes)
-   Source of truth: DESIGN_BLUEPRINT.md §6 + Session 3C Theme Specification
+   The Daily Edition — Dual-Theme Design Tokens (Dark Default + Light Mode)
+   Both themes are independently designed for deal discovery:
+   - Default (Dark): Layered charcoal surfaces (#0E1117 / #141923 / #1A2230),
+     bright readable typography, vivid studio product wells, cobalt CTAs,
+     and punchy vermilion discount badges.
+   - Optional (Light): Crisp gallery alabaster (#F5F7FA), pure white cards,
+     obsidian ink & CTAs, Pacific cobalt accents, and vermilion discounts.
    ========================================================================== */
 
-:root {
-  color-scheme: light;
-
-  /* Core Light Palette (Default) */
-  --paper: #faf8f4;
-  --sand: #f1ede5;
-  --card: #ffffff;
-  --product-well-bg: #ffffff;
-  --ink: #1c1b18;
-  --ink-2: #5f5a50;
-  --rule: #e4ded3;
-
-  /* Primary Accent & Button Tokens */
-  --indigo: #2e3a87;
-  --indigo-hover: #232d6b;
-  --indigo-tint: #e8eaf6;
-  --btn-primary-bg: #2e3a87;
-  --btn-primary-hover: #232d6b;
-  --btn-primary-text: #ffffff;
-
-  /* Semantic & Highlight Accents */
-  --marigold: #f2b33d;
-  --marigold-ink: #1c1b18;
-  --deal: #c2410c;
-  --ok: #1e7a4f;
-  --muted-state: #8a857b;
-
-  /* Ink (Dark Editorial Band & Footer) Tokens */
-  --band-ink-bg: #1c1b18;
-  --ink-surface-text: #faf8f4;
-  --ink-surface-muted: #c7c2b8;
-  --ink-surface-rule: rgba(250, 248, 244, 0.16);
-
-  /* Typography */
-  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-
-  /* Fluid Type Scale */
-  --text-display: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
-  --text-h2: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
-  --text-h3: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
-  --text-body: 1.0625rem;
-  --text-ui: 0.9375rem;
-  --text-sm: 0.875rem;
-  --text-xs: 0.8rem;
-  --text-kicker: 0.72rem;
-
-  /* Layout & Spacing */
-  --container-max: 1240px;
-  --reading-max: 680px;
-  --rail-width: 300px;
-
-  --gutter: 12px;
-  --container-pad: 16px;
-  --section-pad: 56px;
-  --card-gap: 12px;
-
-  --header-height: 56px;
-
-  /* Radii (Nothing rounder except pills) */
-  --radius-card: 6px;
-  --radius-btn: 6px;
-  --radius-well: 4px;
-  --radius-pill: 999px;
-
-  /* Subtle overlay shadow (menus/drawers only — never on regular cards) */
-  --shadow-overlay: 0 10px 28px rgba(28, 27, 24, 0.1);
-
-  /* Motion */
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur-fast: 150ms;
-  --dur-base: 200ms;
-}
-
-/* Hand-tuned Editorial Dark Theme (Warm Charcoal, Accessible Contrast) */
+:root,
 :root[data-theme='dark'] {
   color-scheme: dark;
 
-  --paper: #161513;
-  --sand: #1f1e1b;
-  --card: #24221f;
-  --product-well-bg: #f6f3ed;
-  --ink: #f4f0e8;
-  --ink-2: #b8b2a6;
-  --rule: #34312c;
+  /* Layered Charcoal Dark Surfaces (Default — never flat pure black) */
+  --paper: #0e1117;
+  --sand: #141923;
+  --card: #1a2230;
+  --surface: #1a2230;
+  --product-well-bg: #f4f6f9;
+  --ink: #f8fafc;
+  --ink-2: #9aa7bc;
+  --rule: #273244;
+  --rule-strong: #3b4b66;
 
-  --indigo: #8fa0ff;
-  --indigo-hover: #aebbff;
-  --indigo-tint: rgba(143, 160, 255, 0.14);
-  --btn-primary-bg: #4654b8;
-  --btn-primary-hover: #5867cf;
+  /* Brand & Action Accents (Dark) */
+  --indigo: #60a5fa;
+  --indigo-hover: #93c5fd;
+  --indigo-tint: rgba(96, 165, 250, 0.14);
+  --btn-primary-bg: #2563eb;
+  --btn-primary-hover: #3b82f6;
   --btn-primary-text: #ffffff;
 
-  --marigold: #f4be52;
-  --marigold-ink: #1c1b18;
-  --deal: #fb8c5b;
-  --ok: #5bd695;
-  --muted-state: #948e84;
+  /* Deal, Savings & Editorial Highlights (Dark) */
+  --deal: #f87171;
+  --deal-solid-bg: #dc2626;
+  --deal-solid-text: #ffffff;
+  --deal-tint: rgba(239, 68, 68, 0.16);
+  --deal-border: rgba(248, 113, 113, 0.38);
+  --marigold: #fbbf24;
+  --marigold-tint: rgba(251, 191, 36, 0.15);
+  --marigold-ink: #0f172a;
+  --ok: #34d399;
+  --ok-tint: rgba(16, 185, 129, 0.16);
+  --muted-state: #8a97ad;
 
-  --band-ink-bg: #0f0e0d;
-  --ink-surface-text: #f4f0e8;
-  --ink-surface-muted: #b8b2a6;
-  --ink-surface-rule: rgba(244, 240, 232, 0.14);
+  /* Deepest Structural Band & Footer */
+  --band-ink-bg: #090c12;
+  --ink-surface-text: #f8fafc;
+  --ink-surface-muted: #9aa7bc;
+  --ink-surface-rule: rgba(248, 250, 252, 0.11);
 
-  --shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.48);
+  /* Typography (Self-hosted Inter primary commerce + Newsreader editorial accent) */
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-editorial: 'Newsreader', Georgia, 'Times New Roman', serif;
+
+  /* Disciplined Product-First Type Scale */
+  --text-display: clamp(1.65rem, 1.3rem + 1.5vw, 2.5rem);
+  --text-h2: clamp(1.3rem, 1.1rem + 0.85vw, 1.75rem);
+  --text-h3: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+  --text-body: 1rem;
+  --text-ui: 0.9rem;
+  --text-sm: 0.84rem;
+  --text-xs: 0.76rem;
+  --text-kicker: 0.7rem;
+
+  /* Layout & Spacing */
+  --container-max: 1280px;
+  --reading-max: 700px;
+  --rail-width: 300px;
+
+  --gutter: 12px;
+  --container-pad: 14px;
+  --section-pad: 32px;
+  --card-gap: 12px;
+
+  --header-height: 58px;
+
+  /* Crisp Modern Radii */
+  --radius-card: 10px;
+  --radius-btn: 8px;
+  --radius-well: 8px;
+  --radius-sm: 6px;
+  --radius-xs: 4px;
+  --radius-pill: 999px;
+
+  /* Depth & Elevation (Dark) */
+  --shadow-card: 0 2px 6px rgba(0, 0, 0, 0.28);
+  --shadow-card-hover: 0 12px 28px rgba(0, 0, 0, 0.46);
+  --shadow-overlay: 0 18px 42px rgba(0, 0, 0, 0.6);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-base: 200ms;
+}
+
+/* Independently Tuned Light Theme (Optional via Header / Mobile Toggle) */
+:root[data-theme='light'] {
+  color-scheme: light;
+
+  --paper: #f5f7fa;
+  --sand: #eaeff5;
+  --card: #ffffff;
+  --surface: #ffffff;
+  --product-well-bg: #f8f9fb;
+  --ink: #0f172a;
+  --ink-2: #475569;
+  --rule: #e2e8f0;
+  --rule-strong: #cbd5e1;
+
+  --indigo: #0f4c81;
+  --indigo-hover: #0a3761;
+  --indigo-tint: #eaf2fa;
+  --btn-primary-bg: #0f172a;
+  --btn-primary-hover: #0f4c81;
+  --btn-primary-text: #ffffff;
+
+  --deal: #dc2626;
+  --deal-solid-bg: #dc2626;
+  --deal-solid-text: #ffffff;
+  --deal-tint: #fef2f2;
+  --deal-border: #fecaca;
+  --marigold: #d97706;
+  --marigold-tint: #fffbeb;
+  --marigold-ink: #0f172a;
+  --ok: #059669;
+  --ok-tint: #ecfdf5;
+  --muted-state: #64748b;
+
+  --band-ink-bg: #0f172a;
+  --ink-surface-text: #f8fafc;
+  --ink-surface-muted: #94a3b8;
+  --ink-surface-rule: rgba(248, 250, 252, 0.14);
+
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-card-hover: 0 10px 24px rgba(15, 23, 42, 0.09);
+  --shadow-overlay: 0 14px 36px rgba(15, 23, 42, 0.15);
 }
 
 @media (min-width: 700px) {
-  :root {
-    --gutter: 20px;
-    --container-pad: 28px;
-    --section-pad: 72px;
-    --card-gap: 20px;
+  :root,
+  :root[data-theme='dark'],
+  :root[data-theme='light'] {
+    --gutter: 18px;
+    --container-pad: 24px;
+    --section-pad: 40px;
+    --card-gap: 16px;
     --header-height: 60px;
   }
 }
 
 @media (min-width: 1100px) {
-  :root {
-    --gutter: 24px;
-    --container-pad: 32px;
-    --section-pad: 96px;
-    --card-gap: 24px;
-    --header-height: 64px;
+  :root,
+  :root[data-theme='dark'],
+  :root[data-theme='light'] {
+    --gutter: 20px;
+    --container-pad: 28px;
+    --section-pad: 48px;
+    --card-gap: 20px;
+    --header-height: 62px;
   }
 }

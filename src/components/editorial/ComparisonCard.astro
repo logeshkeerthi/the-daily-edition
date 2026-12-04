@@ -55,7 +55,7 @@ const { title, href, verdict, productA, productB } = Astro.props;
     align-items: center;
     gap: 8px;
     padding: 14px;
-    background-color: var(--card);
+    background-color: var(--product-well-bg);
     border-bottom: 1px solid var(--rule);
     text-decoration: none;
   }
@@ -66,13 +66,14 @@ const { title, href, verdict, productA, productB } = Astro.props;
     justify-content: center;
     width: 30px;
     height: 30px;
-    border: 1px solid var(--rule);
+    border: 1px solid var(--rule-strong);
     border-radius: var(--radius-pill);
-    background-color: var(--sand);
-    font-family: var(--font-display);
-    font-style: italic;
-    font-size: 0.85rem;
-    font-weight: 600;
+    background-color: var(--card);
+    font-family: var(--font-sans);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
     color: var(--ink);
   }
 
@@ -82,6 +83,11 @@ const { title, href, verdict, productA, productB } = Astro.props;
     flex-direction: column;
     gap: 8px;
     padding: 16px;
+    color: var(--ink);
+  }
+
+  .comparison-card__body .kicker {
+    color: var(--indigo);
   }
 
   .comparison-card__title {
@@ -111,5 +117,6 @@ const { title, href, verdict, productA, productB } = Astro.props;
     margin-top: auto;
     padding-top: 6px;
     font-size: var(--text-sm);
+    color: var(--indigo);
   }
 </style>

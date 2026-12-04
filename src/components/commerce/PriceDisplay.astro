@@ -30,13 +30,14 @@ const formattedMrp = savings && originalPrice ? formatInr(originalPrice) : '';
     display: inline-flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 6px 8px;
+    gap: 4px 8px;
   }
 
   .price-display__current {
-    font-weight: 700;
+    font-weight: 800;
     color: var(--ink);
-    line-height: 1.15;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
   }
 
   .price-display--sm .price-display__current {
@@ -44,20 +45,30 @@ const formattedMrp = savings && originalPrice ? formatInr(originalPrice) : '';
   }
 
   .price-display--md .price-display__current {
-    font-size: 1.25rem;
+    font-size: 1.2rem;
+  }
+
+  @media (min-width: 700px) {
+    .price-display--md .price-display__current {
+      font-size: 1.3rem;
+    }
   }
 
   .price-display--lg .price-display__current {
-    font-size: clamp(1.65rem, 1.35rem + 1vw, 2rem);
+    font-size: clamp(1.55rem, 1.3rem + 0.9vw, 2rem);
   }
 
   .price-display__mrp {
-    font-size: var(--text-sm);
-    color: var(--ink-2);
+    font-size: var(--text-xs);
+    color: var(--muted-state);
     text-decoration: line-through;
+    font-weight: 500;
   }
 
-  .price-display--sm .price-display__mrp {
-    font-size: var(--text-xs);
+  @media (min-width: 700px) {
+    .price-display--md .price-display__mrp,
+    .price-display--lg .price-display__mrp {
+      font-size: var(--text-sm);
+    }
   }
 </style>

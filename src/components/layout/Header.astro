@@ -21,7 +21,8 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
 <header class="site-header">
   <div class="container site-header__inner">
     <a href="/" class="site-brand" aria-label={`${siteConfig.brandName} — Home`}>
-      <span class="site-brand__wordmark">{siteConfig.brandName}</span><span class="site-brand__dot" aria-hidden="true">.</span>
+      <span class="site-brand__mark" aria-hidden="true">D</span>
+      <span class="site-brand__wordmark">{siteConfig.brandName}</span>
     </a>
 
     <nav class="desktop-nav" aria-label="Primary navigation">
@@ -46,12 +47,12 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
           >
             <span>Categories</span>
             <svg class="nav-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </button>
 
           <div id="categories-dropdown" class="category-panel" hidden>
-            <p class="kicker category-panel__heading">Browse by category</p>
+            <p class="kicker category-panel__heading">Shop by category</p>
             <ul class="category-panel__list">
               {siteConfig.navCategories.map((cat) => (
                 <li>
@@ -61,13 +62,13 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
                     aria-current={isActive(cat.href) ? 'page' : undefined}
                   >
                     <span>{cat.label}</span>
-                    <span class="category-panel__arrow" aria-hidden="true">→</span>
+                    <span class="category-panel__arrow" aria-hidden="true">&rarr;</span>
                   </a>
                 </li>
               ))}
             </ul>
             <div class="category-panel__footer">
-              <a href="/deals/" class="text-link">View all active deals →</a>
+              <a href="/deals/" class="text-link">Browse all deals &rarr;</a>
             </div>
           </div>
         </li>
@@ -87,10 +88,9 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
     </nav>
 
     <div class="header-actions">
-      {/* Desktop inline search form (enabled once /search/ is built in Session 3D) */}
       {searchEnabled && (
         <form action="/search/" method="get" role="search" class="header-search">
-          <label for="header-search-input" class="sr-only">Search deals, products, and guides</label>
+          <label for="header-search-input" class="sr-only">Search deals, products, and stores</label>
           <svg class="header-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
             <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
@@ -100,18 +100,20 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
             type="search"
             name="q"
             class="header-search__input"
-            placeholder="Search deals, guides…"
+            placeholder="Search deals, brands, stores…"
             autocomplete="off"
           />
+          <button type="submit" class="header-search__submit" aria-label="Submit search">
+            Go
+          </button>
         </form>
       )}
 
-      {/* Mobile direct search link to /search/ (enabled in Session 3D) */}
       {searchEnabled && (
         <a
           href="/search/"
           class="icon-btn mobile-search-link"
-          aria-label="Search deals, products, and guides"
+          aria-label="Search deals, products, and stores"
         >
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
@@ -120,25 +122,23 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
         </a>
       )}
 
-      <!-- Light / Dark theme toggle -->
       <button
         type="button"
         class="icon-btn theme-toggle"
-        aria-label="Switch to dark theme"
+        aria-label="Switch to light theme"
         aria-pressed="false"
-        title="Switch to dark theme"
+        title="Switch to light theme"
         data-theme-toggle
       >
-        <svg class="theme-icon theme-icon--moon" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
-        </svg>
-        <svg class="theme-icon theme-icon--sun" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg class="theme-icon theme-icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9" />
           <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
         </svg>
+        <svg class="theme-icon theme-icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
       </button>
 
-      <!-- Mobile menu button -->
       <button
         type="button"
         class="icon-btn mobile-menu-btn"
@@ -147,7 +147,7 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
         aria-label="Open navigation menu"
         data-mobile-menu-toggle
       >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
         </svg>
       </button>
@@ -155,33 +155,51 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
   </div>
 </header>
 
-<!-- Simple opaque mobile navigation drawer -->
+<!-- Mobile Navigation Drawer -->
 <div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Site navigation" hidden>
   <div class="mobile-drawer__header">
-    <span class="site-brand__wordmark">{siteConfig.brandName}<span class="site-brand__dot" aria-hidden="true">.</span></span>
+    <span class="site-brand">
+      <span class="site-brand__mark" aria-hidden="true">D</span>
+      <span class="site-brand__wordmark">{siteConfig.brandName}</span>
+    </span>
     <button
       type="button"
       class="icon-btn"
       aria-label="Close navigation menu"
       data-mobile-menu-close
     >
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
       </svg>
     </button>
   </div>
 
   <nav class="mobile-drawer__body" aria-label="Mobile navigation">
+    {searchEnabled && (
+      <form action="/search/" method="get" role="search" class="mobile-drawer__search">
+        <label for="mobile-drawer-search" class="sr-only">Search deals</label>
+        <input
+          id="mobile-drawer-search"
+          type="search"
+          name="q"
+          class="input-field mobile-drawer__search-input"
+          placeholder="Search deals, brands, stores…"
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn--primary btn--compact">Search</button>
+      </form>
+    )}
+
     <ul class="mobile-drawer__list">
       <li>
         <a href="/deals/" class="mobile-drawer__link" aria-current={isActive('/deals/') ? 'page' : undefined}>Deals</a>
       </li>
       <li>
-        <details class="mobile-drawer__cats">
+        <details class="mobile-drawer__cats" open>
           <summary class="mobile-drawer__link mobile-drawer__summary">
             <span>Categories</span>
             <svg class="nav-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </summary>
           <ul class="mobile-drawer__sublist">
@@ -202,12 +220,28 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
           </a>
         </li>
       ))}
-      {searchEnabled && (
-        <li>
-          <a href="/search/" class="mobile-drawer__link" aria-current={isActive('/search/') ? 'page' : undefined}>Search</a>
-        </li>
-      )}
     </ul>
+
+    <div class="mobile-drawer__theme">
+      <button
+        type="button"
+        class="mobile-drawer__theme-btn"
+        aria-label="Switch to light theme"
+        aria-pressed="false"
+        data-theme-toggle
+      >
+        <span class="mobile-drawer__theme-icon" aria-hidden="true">
+          <svg class="theme-icon theme-icon--sun" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+          </svg>
+          <svg class="theme-icon theme-icon--moon" width="18" height="18" viewBox="0 0 24 24" fill="none">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span data-theme-label>Dark mode &middot; Switch to Light</span>
+      </button>
+    </div>
 
     {mobileMetaLinks.length > 0 && (
       <>
@@ -234,7 +268,7 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
     position: sticky;
     top: 0;
     z-index: 100;
-    background-color: var(--paper);
+    background-color: var(--card);
     border-bottom: 1px solid var(--rule);
   }
 
@@ -242,13 +276,14 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 14px;
     min-height: var(--header-height);
   }
 
   .site-brand {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
+    gap: 9px;
     flex-shrink: 0;
     text-decoration: none;
     color: var(--ink);
@@ -258,19 +293,28 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
     color: var(--ink);
   }
 
-  .site-brand__wordmark {
-    font-family: var(--font-display);
-    font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
-    font-weight: 600;
-    letter-spacing: -0.02em;
+  .site-brand__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+    font-family: var(--font-editorial);
+    font-size: 1.05rem;
+    font-weight: 700;
     line-height: 1;
+    border-bottom: 2px solid var(--deal-solid-bg);
   }
 
-  .site-brand__dot {
-    font-family: var(--font-display);
-    font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+  .site-brand__wordmark {
+    font-family: var(--font-editorial);
+    font-size: clamp(1.12rem, 1rem + 0.4vw, 1.32rem);
     font-weight: 700;
-    color: var(--indigo);
+    letter-spacing: -0.02em;
+    line-height: 1;
   }
 
   /* Desktop Navigation */
@@ -281,7 +325,7 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
   .desktop-nav__list {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 6px;
     list-style: none;
   }
 
@@ -289,35 +333,28 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
     position: relative;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding-block: 8px;
+    gap: 4px;
+    padding: 7px 11px;
+    border-radius: var(--radius-sm);
     background: none;
     border: 0;
-    color: var(--ink);
-    font-size: var(--text-ui);
-    font-weight: 500;
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    font-weight: 600;
     text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
   }
 
   .nav-link:hover {
+    background-color: var(--sand);
+    color: var(--ink);
+  }
+
+  .nav-link--active {
     color: var(--indigo);
-    text-decoration: underline;
-    text-decoration-color: var(--indigo);
-    text-underline-offset: 4px;
-  }
-
-  .nav-dropdown-btn:hover {
-    text-decoration: none;
-  }
-
-  .nav-link--active::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: -2px;
-    height: 2px;
-    background-color: var(--marigold);
+    background-color: var(--indigo-tint);
   }
 
   .nav-chevron {
@@ -329,18 +366,18 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
     transform: rotate(180deg);
   }
 
-  /* Single-Panel Opaque Categories Dropdown */
+  /* Categories Dropdown */
   .nav-dropdown-wrap {
     position: relative;
   }
 
   .category-panel {
     position: absolute;
-    top: calc(100% + 12px);
+    top: calc(100% + 10px);
     left: 0;
-    width: 268px;
-    padding: 16px;
-    background-color: var(--paper);
+    width: 264px;
+    padding: 14px;
+    background-color: var(--card);
     border: 1px solid var(--rule);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-overlay);
@@ -348,7 +385,7 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
   }
 
   .category-panel__heading {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--rule);
   }
@@ -365,7 +402,7 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
     align-items: center;
     justify-content: space-between;
     padding: 8px 10px;
-    border-radius: var(--radius-well);
+    border-radius: var(--radius-sm);
     color: var(--ink);
     font-size: var(--text-sm);
     font-weight: 500;
@@ -379,22 +416,23 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
   }
 
   .category-panel__arrow {
-    color: var(--ink-2);
+    color: var(--muted-state);
     font-size: 0.85em;
   }
 
   .category-panel__footer {
-    margin-top: 10px;
-    padding-top: 10px;
+    margin-top: 8px;
+    padding-top: 8px;
     border-top: 1px solid var(--rule);
     font-size: var(--text-sm);
   }
 
-  /* Header Actions & Inline Search */
+  /* Header Actions & Functional Search */
   .header-actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 8px;
+    margin-left: auto;
   }
 
   .header-search {
@@ -405,74 +443,108 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
 
   .header-search__icon {
     position: absolute;
-    left: 12px;
-    color: var(--ink-2);
+    left: 11px;
+    color: var(--muted-state);
     pointer-events: none;
   }
 
   .header-search__input {
     width: 220px;
-    height: 40px;
-    padding: 0 12px 0 36px;
-    background-color: var(--card);
-    border: 1px solid var(--rule);
+    height: 38px;
+    padding: 0 46px 0 34px;
+    background-color: var(--paper);
+    border: 1px solid var(--rule-strong);
     border-radius: var(--radius-btn);
     font-size: var(--text-sm);
     color: var(--ink);
+    transition: border-color var(--dur-fast) var(--ease-out),
+      background-color var(--dur-fast) var(--ease-out);
+  }
+
+  .header-search__input::-webkit-search-cancel-button {
+    -webkit-appearance: none;
+    appearance: none;
   }
 
   .header-search__input::placeholder {
-    color: var(--ink-2);
+    color: var(--muted-state);
   }
 
   .header-search__input:focus {
+    background-color: var(--card);
     border-color: var(--indigo);
+    outline: none;
+  }
+
+  .header-search__submit {
+    position: absolute;
+    right: 4px;
+    height: 30px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: var(--radius-sm);
+    background-color: var(--sand);
+    color: var(--ink);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .header-search__submit:hover {
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
   }
 
   .icon-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 44px;
-    height: 44px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     background: transparent;
-    border: 1px solid transparent;
+    border: 1px solid var(--rule);
     border-radius: var(--radius-btn);
     color: var(--ink);
     text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--dur-fast) var(--ease-out),
+      border-color var(--dur-fast) var(--ease-out);
   }
 
   .icon-btn:hover {
     background-color: var(--sand);
+    border-color: var(--rule-strong);
     color: var(--ink);
   }
 
-  /* Theme toggle icon swap (CSS-driven to prevent load flicker) */
-  .theme-toggle {
-    border: 1px solid var(--rule);
+  /* Dark is default -> show Sun icon to switch to Light; Light -> show Moon icon */
+  .theme-icon--moon {
+    display: none;
   }
 
   .theme-icon--sun {
-    display: none;
-  }
-
-  :global(:root[data-theme='dark']) .theme-icon--moon {
-    display: none;
-  }
-
-  :global(:root[data-theme='dark']) .theme-icon--sun {
     display: block;
   }
 
-  /* Simple Mobile Navigation Drawer */
+  :global(:root[data-theme='light']) .theme-icon--sun {
+    display: none;
+  }
+
+  :global(:root[data-theme='light']) .theme-icon--moon {
+    display: block;
+  }
+
+  /* Mobile Drawer */
   .mobile-drawer {
     position: fixed;
     inset: 0;
     z-index: 150;
     display: flex;
     flex-direction: column;
-    background-color: var(--paper);
+    background-color: var(--card);
     overflow-y: auto;
   }
 
@@ -493,6 +565,17 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
     padding: 16px var(--container-pad) 32px;
   }
 
+  .mobile-drawer__search {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .mobile-drawer__search-input {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
   .mobile-drawer__list {
     list-style: none;
     display: flex;
@@ -503,18 +586,17 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    min-height: 48px;
-    padding-block: 10px;
+    min-height: 46px;
+    padding-block: 8px;
     border-bottom: 1px solid var(--rule);
     color: var(--ink);
-    font-size: 1.05rem;
-    font-weight: 500;
+    font-size: 0.98rem;
+    font-weight: 600;
     text-decoration: none;
   }
 
   .mobile-drawer__link[aria-current='page'] {
     color: var(--indigo);
-    font-weight: 600;
   }
 
   .mobile-drawer__summary {
@@ -528,31 +610,70 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
 
   .mobile-drawer__sublist {
     list-style: none;
-    padding: 8px 0 8px 14px;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 10px;
+    padding: 10px;
     border-bottom: 1px solid var(--rule);
-    background-color: var(--sand);
-    border-radius: 0 0 var(--radius-well) var(--radius-well);
+    background-color: var(--paper);
+    border-radius: 0 0 var(--radius-sm) var(--radius-sm);
   }
 
   .mobile-drawer__sublink {
     display: flex;
     align-items: center;
-    min-height: 42px;
-    padding: 6px 10px;
-    color: var(--ink);
-    font-size: var(--text-ui);
+    min-height: 38px;
+    padding: 4px 8px;
+    border-radius: var(--radius-xs);
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    font-weight: 500;
     text-decoration: none;
   }
 
   .mobile-drawer__sublink:hover {
+    background-color: var(--sand);
+    color: var(--indigo);
+  }
+
+  .mobile-drawer__theme {
+    margin-top: 14px;
+  }
+
+  .mobile-drawer__theme-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 14px;
+    background-color: var(--sand);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-btn);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .mobile-drawer__theme-btn:hover {
+    border-color: var(--indigo);
+  }
+
+  .mobile-drawer__theme-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     color: var(--indigo);
   }
 
   .mobile-drawer__meta {
     list-style: none;
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    flex-wrap: wrap;
+    gap: 8px 18px;
   }
 
   .mobile-drawer__meta a {
@@ -573,7 +694,6 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
     overflow: hidden;
   }
 
-  /* Tablet (>= 700px): show inline search bar, hide mobile search icon */
   @media (min-width: 700px) {
     .header-search {
       display: flex;
@@ -584,10 +704,10 @@ const searchEnabled = siteConfig.features?.searchEnabled === true;
     }
   }
 
-  /* Desktop (>= 1024px): show full desktop nav, hide hamburger */
   @media (min-width: 1024px) {
     .desktop-nav {
       display: block;
+      margin-left: 12px;
     }
 
     .mobile-menu-btn {

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Layout System — Containers, Alternating Bands, Grids & Page Shells
-   Desktop >= 1100px | Tablet 700-1099px | Mobile < 700px
+   Layout System — Containers, Crisp Alternating Bands & Responsive Grids
+   Desktop >= 1100px | Laptop 1024px | Tablet 700-1023px | Mobile < 700px
    ========================================================================== */
 
 .container {
@@ -17,13 +17,17 @@
   padding-inline: var(--container-pad);
 }
 
-/* Alternating Editorial Bands */
+/* Alternating Bands */
 .band {
   padding-block: var(--section-pad);
 }
 
+.band--tight {
+  padding-block: clamp(16px, 2vw, 24px);
+}
+
 .band--compact {
-  padding-block: clamp(28px, 3vw, 44px);
+  padding-block: clamp(22px, 2.5vw, 32px);
 }
 
 .band--paper {
@@ -50,8 +54,8 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px 24px;
-  margin-bottom: clamp(20px, 2.5vw, 32px);
+  gap: 10px 20px;
+  margin-bottom: clamp(16px, 2vw, 24px);
 }
 
 /* Responsive Card Grids */
@@ -71,13 +75,13 @@
   }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .grid--products {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
-/* 3-Column Editorial / Category Grid */
+/* 3-Column Grid */
 .grid--3 {
   grid-template-columns: minmax(0, 1fr);
 }
@@ -88,7 +92,7 @@
   }
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .grid--3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
@@ -99,21 +103,21 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
-@media (min-width: 700px) {
+@media (min-width: 760px) {
   .grid--2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-/* 7/5 Editorial Split (Hero & Guides Bento) */
+/* 7/5 Editorial Split */
 .split-7-5 {
   display: grid;
-  gap: clamp(24px, 3vw, 40px);
+  gap: clamp(20px, 2.5vw, 32px);
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
 
-@media (min-width: 1100px) {
+@media (min-width: 1024px) {
   .split-7-5 {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
   }
@@ -122,7 +126,7 @@
 /* Product Detail Top Split */
 .product-hero-grid {
   display: grid;
-  gap: clamp(24px, 3vw, 48px);
+  gap: clamp(20px, 3vw, 40px);
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
@@ -133,10 +137,10 @@
   }
 }
 
-/* Article Shell: 680px Reading Column + 300px Sticky Rail on Desktop */
+/* Article Shell: 700px Reading Column + 300px Sticky Rail on Desktop */
 .article-shell {
   display: grid;
-  gap: clamp(28px, 4vw, 56px);
+  gap: clamp(24px, 3.5vw, 48px);
   grid-template-columns: minmax(0, 1fr);
   align-items: start;
 }
@@ -158,7 +162,7 @@
 
   .article-shell__rail {
     position: sticky;
-    top: calc(var(--header-height) + 24px);
+    top: calc(var(--header-height) + 20px);
   }
 }
 
@@ -166,7 +170,7 @@
 .hairline {
   border: 0;
   border-top: 1px solid var(--rule);
-  margin-block: 24px;
+  margin-block: 20px;
 }
 
 .band--ink .hairline {
@@ -179,9 +183,9 @@
 }
 
 .stack-md > * + * {
-  margin-top: 16px;
+  margin-top: 14px;
 }
 
 .stack-lg > * + * {
-  margin-top: 28px;
+  margin-top: 24px;
 }

@@ -18,9 +18,13 @@ const showDisclosureLink = siteConfig.features?.affiliateDisclosurePageEnabled =
     <div class="site-footer__top">
       <div class="site-footer__brand">
         <a href="/" class="site-footer__logo">
-          {siteConfig.brandName}<span class="site-footer__dot" aria-hidden="true">.</span>
+          <span class="site-footer__mark" aria-hidden="true">D</span>
+          <span>{siteConfig.brandName}</span>
         </a>
         <p class="site-footer__tagline">{siteConfig.brandTagline}</p>
+        <p class="site-footer__note">
+          Curated product deals, transparent savings math, and practical buying guides for Indian shoppers.
+        </p>
       </div>
 
       <div class:list={['site-footer__cols', { 'site-footer__cols--3': activeLegalLinks.length === 0 }]}>
@@ -56,7 +60,7 @@ const showDisclosureLink = siteConfig.features?.affiliateDisclosurePageEnabled =
 
         {activeLegalLinks.length > 0 && (
           <div class="site-footer__col">
-            <h2 class="site-footer__heading">Company &amp; Legal</h2>
+            <h2 class="site-footer__heading">Info &amp; Legal</h2>
             <ul>
               {activeLegalLinks.map((item) => (
                 <li><a href={item.href}>{item.label}</a></li>
@@ -79,8 +83,8 @@ const showDisclosureLink = siteConfig.features?.affiliateDisclosurePageEnabled =
       </p>
       <p class="site-footer__meta">
         <span>&copy; {currentYear} {siteConfig.brandName}.</span>
-        <span>Prices are manually checked; always confirm current price on the retailer site.</span>
-        <span>Static edition built {buildDate}.</span>
+        <span>Always verify live prices and seller terms on the retailer&rsquo;s site before buying.</span>
+        <span>Edition built {buildDate}.</span>
       </p>
     </div>
   </div>
@@ -91,26 +95,29 @@ const showDisclosureLink = siteConfig.features?.affiliateDisclosurePageEnabled =
     background-color: var(--band-ink-bg);
     color: var(--ink-surface-text);
     border-top: 1px solid var(--ink-surface-rule);
-    padding-top: clamp(48px, 6vw, 72px);
-    padding-bottom: clamp(32px, 4vw, 48px);
+    padding-top: clamp(36px, 5vw, 56px);
+    padding-bottom: clamp(28px, 3.5vw, 40px);
     margin-top: auto;
   }
 
   .site-footer__top {
     display: grid;
-    gap: 36px;
-    padding-bottom: 36px;
+    gap: 32px;
+    padding-bottom: 32px;
     border-bottom: 1px solid var(--ink-surface-rule);
   }
 
   .site-footer__brand {
-    max-width: 340px;
+    max-width: 300px;
   }
 
   .site-footer__logo {
-    font-family: var(--font-display);
-    font-size: 1.5rem;
-    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-editorial);
+    font-size: 1.35rem;
+    font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--ink-surface-text);
     text-decoration: none;
@@ -120,79 +127,82 @@ const showDisclosureLink = siteConfig.features?.affiliateDisclosurePageEnabled =
     color: var(--ink-surface-text);
   }
 
-  .site-footer__dot {
-    color: var(--marigold);
+  .site-footer__mark {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    background-color: rgba(248, 250, 252, 0.12);
+    border-bottom: 2px solid var(--deal-solid-bg);
+    color: var(--ink-surface-text);
+    font-size: 0.95rem;
+    font-weight: 700;
   }
 
   .site-footer__tagline {
-    margin-top: 8px;
+    margin-top: 10px;
     font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-surface-text);
+  }
+
+  .site-footer__note {
+    margin-top: 6px;
+    font-size: var(--text-xs);
     color: var(--ink-surface-muted);
     line-height: 1.55;
   }
 
   .site-footer__cols {
     display: grid;
-    gap: 28px 24px;
+    gap: 24px 20px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  @media (max-width: 699px) {
-    .site-footer__cols--3 .site-footer__col:last-child {
-      grid-column: 1 / -1;
-      padding-top: 20px;
-      border-top: 1px solid var(--ink-surface-rule);
-    }
-
-    .site-footer__cols--3 .site-footer__col:last-child ul {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px 24px;
-    }
   }
 
   .site-footer__heading {
     font-family: var(--font-sans);
     font-size: var(--text-kicker);
-    font-weight: 600;
-    letter-spacing: 0.09em;
+    font-weight: 700;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     color: var(--ink-surface-muted);
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
 
   .site-footer__col ul {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
 
   .site-footer__col a {
     display: inline-block;
-    padding-block: 2px;
+    padding-block: 1px;
     font-size: var(--text-sm);
     color: var(--ink-surface-text);
     text-decoration: none;
   }
 
   .site-footer__col a:hover {
-    color: var(--marigold);
+    color: #93c5fd;
     text-decoration: underline;
   }
 
   .site-footer__bottom {
-    padding-top: 24px;
+    padding-top: 20px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
   }
 
   .site-footer__disclosure {
     font-size: var(--text-xs);
-    line-height: 1.6;
+    line-height: 1.55;
     color: var(--ink-surface-muted);
-    max-width: 78ch;
+    max-width: 80ch;
   }
 
   .site-footer__disclosure strong {
@@ -203,10 +213,6 @@ const showDisclosureLink = siteConfig.features?.affiliateDisclosurePageEnabled =
   .site-footer__disclosure a {
     color: var(--ink-surface-text);
     text-decoration: underline;
-  }
-
-  .site-footer__disclosure a:hover {
-    color: var(--marigold);
   }
 
   .site-footer__meta {
@@ -223,9 +229,7 @@ const showDisclosureLink = siteConfig.features?.affiliateDisclosurePageEnabled =
       flex-wrap: wrap;
       gap: 6px 18px;
     }
-  }
 
-  @media (min-width: 700px) {
     .site-footer__cols {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
@@ -235,10 +239,10 @@ const showDisclosureLink = siteConfig.features?.affiliateDisclosurePageEnabled =
     }
   }
 
-  @media (min-width: 1100px) {
+  @media (min-width: 1024px) {
     .site-footer__top {
       grid-template-columns: minmax(0, 3fr) minmax(0, 9fr);
-      gap: 48px;
+      gap: 44px;
     }
   }
 </style>
