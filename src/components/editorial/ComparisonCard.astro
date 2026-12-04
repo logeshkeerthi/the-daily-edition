@@ -1,0 +1,115 @@
+---
+import type { EnrichedProduct } from '../../lib/types';
+import ProductImage from '../commerce/ProductImage.astro';
+
+interface Props {
+  title: string;
+  href: string;
+  verdict: string;
+  productA: EnrichedProduct;
+  productB: EnrichedProduct;
+}
+
+const { title, href, verdict, productA, productB } = Astro.props;
+---
+
+<article class="comparison-card surface-card">
+  <a href={href} class="comparison-card__pair" tabindex="-1" aria-hidden="true">
+    <div class="comparison-card__img">
+      <ProductImage src={productA.image} alt={productA.imageAlt || productA.title} aspect="square" />
+    </div>
+    <span class="comparison-card__vs">vs</span>
+    <div class="comparison-card__img">
+      <ProductImage src={productB.image} alt={productB.imageAlt || productB.title} aspect="square" />
+    </div>
+  </a>
+
+  <div class="comparison-card__body">
+    <p class="kicker">Head to head</p>
+    <h3 class="comparison-card__title">
+      <a href={href}>{title}</a>
+    </h3>
+    <p class="comparison-card__verdict">{verdict}</p>
+    <a href={href} class="text-link comparison-card__cta">Read verdict &rarr;</a>
+  </div>
+</article>
+
+<style>
+  .comparison-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: hidden;
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+
+  @media (hover: hover) {
+    .comparison-card:hover {
+      border-color: var(--ink);
+    }
+  }
+
+  .comparison-card__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+    gap: 8px;
+    padding: 14px;
+    background-color: var(--card);
+    border-bottom: 1px solid var(--rule);
+    text-decoration: none;
+  }
+
+  .comparison-card__vs {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-pill);
+    background-color: var(--sand);
+    font-family: var(--font-display);
+    font-style: italic;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .comparison-card__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 16px;
+  }
+
+  .comparison-card__title {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 600;
+    line-height: 1.2;
+  }
+
+  .comparison-card__title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .comparison-card__title a:hover {
+    color: var(--indigo);
+    text-decoration: underline;
+  }
+
+  .comparison-card__verdict {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    line-height: 1.5;
+  }
+
+  .comparison-card__cta {
+    margin-top: auto;
+    padding-top: 6px;
+    font-size: var(--text-sm);
+  }
+</style>

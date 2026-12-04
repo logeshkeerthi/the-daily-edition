@@ -1,0 +1,85 @@
+---
+import StaticLayout from '../layouts/StaticLayout.astro';
+import Breadcrumbs from '../components/layout/Breadcrumbs.astro';
+import { siteConfig } from '../config/site.mjs';
+
+const isConfirmed = siteConfig.launch?.contactEmailConfirmed === true;
+---
+
+<StaticLayout
+  title="Contact"
+  description={`How to reach the editorial desk at ${siteConfig.brandName} for corrections, price updates, or general enquiries.`}
+  heading="Contact"
+  kicker="Editorial desk"
+  canonicalPath="/contact/"
+  noindex={!isConfirmed}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Contact' },
+    ]}
+  />
+
+  {isConfirmed ? (
+    <>
+      <p>
+        We welcome corrections, expired-deal alerts, and reader feedback. Because{' '}
+        {siteConfig.brandName} is a static publication with no third-party form trackers, the best
+        way to reach us is directly by email.
+      </p>
+
+      <div class="surface-card contact-card stack-sm">
+        <p class="kicker">Editorial &amp; corrections</p>
+        <p class="contact-card__email">
+          <a href={`mailto:${siteConfig.contactEmail}`} class="text-link">
+            {siteConfig.contactEmail}
+          </a>
+        </p>
+        <p class="text-muted">
+          When reporting a price change or broken link, please include the page URL and the store
+          name so we can verify and update the record quickly.
+        </p>
+      </div>
+    </>
+  ) : (
+    <div class="surface-card contact-card stack-sm" role="note">
+      <p class="kicker">Pre-launch notice</p>
+      <h2>Official contact details will be published prior to public launch.</h2>
+      <p class="text-muted">
+        {siteConfig.brandName} is currently in pre-launch preparation. Rather than displaying a
+        placeholder address, our verified editorial email will be enabled here once the final domain
+        and mailbox are configured.
+      </p>
+    </div>
+  )}
+
+  <h2>What we can help with</h2>
+  <ul>
+    <li>Reporting an expired deal, incorrect MRP, or updated store link.</li>
+    <li>Suggesting a product category or buying guide topic for Indian shoppers.</li>
+    <li>Questions regarding our <a href="/affiliate-disclosure/">Affiliate Disclosure</a> or <a href="/about/#how-we-work">editorial standards</a>.</li>
+  </ul>
+
+  <h2>What we cannot help with</h2>
+  <p>
+    {siteConfig.brandName} is an independent editorial publication, not a retailer. For order
+    tracking, returns, refunds, invoices, or warranty claims, please contact the store or brand
+    directly where you completed your purchase.
+  </p>
+</StaticLayout>
+
+<style>
+  .contact-card {
+    padding: 20px 22px;
+    margin-block: 20px;
+  }
+
+  .contact-card__email {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 600;
+    margin: 0;
+  }
+</style>

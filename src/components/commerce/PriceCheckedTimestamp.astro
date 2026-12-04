@@ -1,0 +1,45 @@
+---
+import { formatCalendarDate, isPriceStale } from '../../lib/format';
+import { isDemoCatalogueActive } from '../../lib/catalog-view';
+
+interface Props {
+  priceCheckedAt: string;
+  compact?: boolean;
+}
+
+const { priceCheckedAt, compact = false } = Astro.props;
+
+const formattedDate = formatCalendarDate(priceCheckedAt);
+const isDemo = isDemoCatalogueActive();
+const stale = !isDemo && isPriceStale(priceCheckedAt);
+---
+
+{formattedDate && (
+  <time
+    datetime={priceCheckedAt}
+    class:list={['price-checked', { 'price-checked--stale': stale }]}
+  >
+    {isDemo
+      ? compact
+        ? `Sample · ${formattedDate}`
+        : `Illustrative sample entry dated ${formattedDate} (not a live retailer check)`
+      : compact
+        ? `Checked ${formattedDate}`
+        : stale
+          ? `Price last checked ${formattedDate} — may have changed; verify on store`
+          : `Price checked ${formattedDate}`}
+  </time>
+)}
+
+<style>
+  .price-checked {
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .price-checked--stale {
+    color: var(--muted-state);
+    font-style: italic;
+  }
+</style>

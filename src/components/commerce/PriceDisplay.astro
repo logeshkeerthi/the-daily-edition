@@ -1,0 +1,63 @@
+---
+import { calculateSavings, formatInr } from '../../lib/format';
+
+interface Props {
+  price: number;
+  originalPrice?: number | null;
+  size?: 'sm' | 'md' | 'lg';
+}
+
+const { price, originalPrice = null, size = 'md' } = Astro.props;
+
+const formattedPrice = formatInr(price);
+const savings = calculateSavings(price, originalPrice);
+const formattedMrp = savings && originalPrice ? formatInr(originalPrice) : '';
+---
+
+<div class:list={['price-display', `price-display--${size}`]}>
+  {formattedPrice && (
+    <span class="price-display__current price-numerals">{formattedPrice}</span>
+  )}
+  {formattedMrp && (
+    <span class="price-display__mrp price-numerals" aria-label={`Original price ${formattedMrp}`}>
+      {formattedMrp}
+    </span>
+  )}
+</div>
+
+<style>
+  .price-display {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 8px;
+  }
+
+  .price-display__current {
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.15;
+  }
+
+  .price-display--sm .price-display__current {
+    font-size: 1rem;
+  }
+
+  .price-display--md .price-display__current {
+    font-size: 1.25rem;
+  }
+
+  .price-display--lg .price-display__current {
+    font-size: clamp(1.65rem, 1.35rem + 1vw, 2rem);
+  }
+
+  .price-display__mrp {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    text-decoration: line-through;
+  }
+
+  .price-display--sm .price-display__mrp {
+    font-size: var(--text-xs);
+  }
+</style>

@@ -1,0 +1,96 @@
+---
+import type { ComparisonTableRow } from '../../lib/types';
+
+interface Props {
+  productAName: string;
+  productBName: string;
+  rows: ComparisonTableRow[];
+  caption?: string;
+}
+
+const {
+  productAName,
+  productBName,
+  rows,
+  caption = 'Side-by-side comparison',
+} = Astro.props;
+---
+
+{rows.length > 0 && (
+  <div class="table-wrap comparison-table-wrap">
+    <table class="editorial-table comparison-table">
+      <caption class="sr-only">{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="comparison-table__sticky">Specification</th>
+          <th scope="col">{productAName}</th>
+          <th scope="col">{productBName}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map((row) => (
+          <tr>
+            <th scope="row" class="comparison-table__sticky">{row.label}</th>
+            <td class:list={[{ 'comparison-table__win': row.winner === 'a' }]}>
+              <span>{row.valueA}</span>
+              {row.winner === 'a' && (
+                <span class="comparison-table__mark" aria-label={`Edge to ${productAName}`}>
+                  &#10003;
+                </span>
+              )}
+            </td>
+            <td class:list={[{ 'comparison-table__win': row.winner === 'b' }]}>
+              <span>{row.valueB}</span>
+              {row.winner === 'b' && (
+                <span class="comparison-table__mark" aria-label={`Edge to ${productBName}`}>
+                  &#10003;
+                </span>
+              )}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+)}
+
+<style>
+  .comparison-table-wrap {
+    margin-block: 24px;
+  }
+
+  .comparison-table {
+    min-width: 520px;
+  }
+
+  .comparison-table__sticky {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    width: 28%;
+    font-weight: 600;
+  }
+
+  .comparison-table tbody th.comparison-table__sticky {
+    background-color: var(--paper);
+    color: var(--ink-2);
+    border-right: 1px solid var(--rule);
+  }
+
+  .comparison-table thead th.comparison-table__sticky {
+    background-color: var(--sand);
+    border-right: 1px solid var(--rule);
+  }
+
+  .comparison-table__win {
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .comparison-table__mark {
+    display: inline-block;
+    margin-left: 6px;
+    color: var(--ok);
+    font-weight: 700;
+  }
+</style>

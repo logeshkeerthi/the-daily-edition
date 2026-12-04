@@ -1,0 +1,129 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { siteConfig } from '../config/site.mjs';
+
+interface Props {
+  title: string;
+  description?: string;
+  heading: string;
+  kicker?: string;
+  intro?: string;
+  metaLine?: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  showDisclosure?: boolean;
+  headingDot?: boolean;
+}
+
+const {
+  title,
+  description,
+  heading,
+  kicker,
+  intro,
+  metaLine,
+  canonicalPath,
+  noindex = false,
+  showDisclosure = true,
+  headingDot = true,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  noindex={noindex}
+>
+  <slot name="head" slot="head" />
+
+  <section class="band band--paper band--compact listing-header">
+    <div class="container">
+      <slot name="breadcrumbs" />
+
+      <div class="listing-header__copy stack-sm">
+        {kicker && <p class="kicker">{kicker}</p>}
+        <h1 class:list={[{ 'heading-dot': headingDot }]}>{heading}</h1>
+        {intro && <p class="listing-header__intro">{intro}</p>}
+        {metaLine && <p class="listing-header__meta text-muted">{metaLine}</p>}
+      </div>
+
+      {showDisclosure && (
+        <p class="disclosure-bar listing-header__disclosure">
+          {siteConfig.affiliateDisclosureShort}
+          {siteConfig.features?.affiliateDisclosurePageEnabled && (
+            <>
+              {' '}
+              <a href="/affiliate-disclosure/">How we work →</a>
+            </>
+          )}
+        </p>
+      )}
+    </div>
+  </section>
+
+  {Astro.slots.has('before-grid') && (
+    <section class="band band--sand band--compact">
+      <div class="container">
+        <slot name="before-grid" />
+      </div>
+    </section>
+  )}
+
+  <section class="band band--paper listing-body">
+    <div class="container">
+      {Astro.slots.has('filters') && (
+        <div class="listing-body__filters">
+          <slot name="filters" />
+        </div>
+      )}
+
+      <slot />
+
+      {Astro.slots.has('pagination') && (
+        <slot name="pagination" />
+      )}
+    </div>
+  </section>
+
+  {Astro.slots.has('after-grid') && (
+    <section class="band band--sand">
+      <div class="container">
+        <slot name="after-grid" />
+      </div>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .listing-header {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .listing-header__copy {
+    max-width: 72ch;
+  }
+
+  .listing-header__intro {
+    font-size: var(--text-body);
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+
+  .listing-header__meta {
+    font-size: var(--text-sm);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .listing-header__disclosure {
+    margin-top: 20px;
+  }
+
+  .listing-body {
+    padding-top: clamp(28px, 3vw, 40px);
+  }
+
+  .listing-body__filters {
+    margin-bottom: 24px;
+  }
+</style>

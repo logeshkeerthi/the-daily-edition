@@ -1,0 +1,95 @@
+---
+import ListingLayout from '../../../../layouts/ListingLayout.astro';
+import Breadcrumbs from '../../../../components/layout/Breadcrumbs.astro';
+import StandardProductCard from '../../../../components/commerce/StandardProductCard.astro';
+import ListingControls from '../../../../components/commerce/ListingControls.astro';
+import Pagination from '../../../../components/layout/Pagination.astro';
+import AdSlot from '../../../../components/monetization/AdSlot.astro';
+
+import { siteConfig } from '../../../../config/site.mjs';
+import { getStores, sortProducts } from '../../../../lib/catalog';
+import { getPublicCatalogView } from '../../../../lib/catalog-view';
+import type { EnrichedProduct, Store } from '../../../../lib/types';
+
+export function getStaticPaths() {
+  const catalog = getPublicCatalogView();
+  const pageSize = siteConfig.pageSize;
+  const paths = [];
+
+  for (const store of getStores()) {
+    const allDeals = sortProducts(catalog.getProductsByStore(store.slug), 'checked-desc');
+    const totalPages = Math.ceil(allDeals.length / pageSize);
+    for (let page = 2; page <= totalPages; page++) {
+      const start = (page - 1) * pageSize;
+      paths.push({
+        params: { slug: store.slug, page: String(page) },
+        props: {
+          store,
+          currentPage: page,
+          totalPages,
+          totalCount: allDeals.length,
+          pageStart: start + 1,
+          pageEnd: Math.min(start + pageSize, allDeals.length),
+          pageDeals: allDeals.slice(start, start + pageSize),
+        },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  store: Store;
+  currentPage: number;
+  totalPages: number;
+  totalCount: number;
+  pageStart: number;
+  pageEnd: number;
+  pageDeals: EnrichedProduct[];
+}
+
+const { store, currentPage, totalPages, totalCount, pageStart, pageEnd, pageDeals } = Astro.props;
+---
+
+<ListingLayout
+  title={`${store.name} Deals — Page ${currentPage}`}
+  description={`Page ${currentPage} of ${store.name} deals on ${siteConfig.brandName}.`}
+  heading={`${store.name} Deals`}
+  kicker={`Retailer · Page ${currentPage} of ${totalPages}`}
+  metaLine={`Showing ${pageStart}–${pageEnd} of ${totalCount} active deals`}
+  canonicalPath={`/store/${store.slug}/page/${currentPage}/`}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Stores', href: '/store/' },
+      { label: store.name, href: `/store/${store.slug}/` },
+      { label: `Page ${currentPage}` },
+    ]}
+  />
+
+  <ListingControls
+    slot="filters"
+    gridId={`store-${store.slug}-grid`}
+    totalCount={totalCount}
+    pageStart={pageStart}
+    pageEnd={pageEnd}
+    isMultiPage={true}
+  />
+
+  <div id={`store-${store.slug}-grid`} class="grid grid--products">
+    {pageDeals.map((product) => (
+      <StandardProductCard product={product} />
+    ))}
+  </div>
+
+  <AdSlot placement="in-grid" />
+
+  <Pagination
+    slot="pagination"
+    currentPage={currentPage}
+    totalPages={totalPages}
+    basePath={`/store/${store.slug}`}
+  />
+</ListingLayout>

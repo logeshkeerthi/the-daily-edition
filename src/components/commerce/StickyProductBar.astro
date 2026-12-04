@@ -1,0 +1,70 @@
+---
+import PriceDisplay from './PriceDisplay.astro';
+import ProductCTA from './ProductCTA.astro';
+import PriceCheckedTimestamp from './PriceCheckedTimestamp.astro';
+import type { EnrichedProduct } from '../../lib/types';
+
+interface Props {
+  product: EnrichedProduct;
+}
+
+const { product } = Astro.props;
+---
+
+<div class="sticky-bar-spacer" aria-hidden="true"></div>
+<div class="sticky-bar" data-sticky-bar hidden>
+  <div class="sticky-bar__inner">
+    <div class="sticky-bar__price">
+      <PriceDisplay price={product.price} originalPrice={product.originalPrice} size="sm" />
+      <PriceCheckedTimestamp priceCheckedAt={product.priceCheckedAt} compact={true} />
+    </div>
+    <ProductCTA
+      href={product.link}
+      storeName={product.storeName}
+      productTitle={product.title}
+      expired={product.expired}
+      compact={true}
+    />
+  </div>
+</div>
+
+<script>
+  import '../../scripts/product-sticky.js';
+</script>
+
+<style>
+  .sticky-bar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: 0;
+    z-index: 90;
+    background-color: var(--paper);
+    border-top: 1px solid var(--rule);
+    padding: 10px var(--container-pad) calc(10px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .sticky-bar__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .sticky-bar__price {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .sticky-bar-spacer {
+    height: 72px;
+  }
+
+  @media (min-width: 700px) {
+    .sticky-bar,
+    .sticky-bar-spacer {
+      display: none !important;
+    }
+  }
+</style>

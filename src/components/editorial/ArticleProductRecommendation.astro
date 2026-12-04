@@ -1,0 +1,45 @@
+---
+import type { EnrichedProduct } from '../../lib/types';
+import InlineRecommendationCard from '../commerce/InlineRecommendationCard.astro';
+
+interface Props {
+  product: EnrichedProduct;
+  rankLabel: string;
+  sectionId?: string;
+  heading?: string;
+  rationale?: string;
+  pros?: string[];
+  cons?: string[];
+}
+
+const {
+  product,
+  rankLabel,
+  sectionId,
+  heading,
+  rationale,
+  pros,
+  cons,
+} = Astro.props;
+---
+
+<section id={sectionId} class="article-product-rec">
+  {heading && <h2 class="article-product-rec__heading">{heading}</h2>}
+  <InlineRecommendationCard
+    product={product}
+    rankLabel={rankLabel}
+    summary={rationale || product.shortNote}
+    pros={pros}
+    cons={cons}
+  />
+</section>
+
+<style>
+  .article-product-rec {
+    margin-block: 32px;
+  }
+
+  .article-product-rec__heading {
+    margin-bottom: 12px;
+  }
+</style>

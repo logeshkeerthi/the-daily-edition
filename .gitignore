@@ -1,0 +1,26 @@
+# Build output
+dist/
+
+# Generated types & Astro cache
+.astro/
+
+# Dependencies
+node_modules/
+
+# Logs
+npm-debug.log*
+
+# Environment variables & Worker local secrets
+.env
+.env.*
+!.env.example
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.wrangler/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

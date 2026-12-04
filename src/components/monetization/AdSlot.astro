@@ -1,0 +1,54 @@
+---
+import { siteConfig } from '../../config/site.mjs';
+
+interface Props {
+  slotId?: string;
+  placement: 'leaderboard' | 'in-grid' | 'rail' | 'end-of-article';
+}
+
+const { slotId = '', placement } = Astro.props;
+
+/**
+ * AdSense remains disabled by default via siteConfig.adsenseEnabled.
+ * When disabled, this component outputs zero DOM nodes, zero visible empty space,
+ * and loads zero external scripts.
+ */
+const isEnabled = Boolean(siteConfig.adsenseEnabled && siteConfig.adsenseClientId && slotId);
+---
+
+{isEnabled && (
+  <aside
+    class:list={['ad-slot', `ad-slot--${placement}`]}
+    aria-label="Advertisement"
+  >
+    <span class="ad-slot__label">Advertisement</span>
+    <div class="ad-slot__frame">
+      <ins
+        class="adsbygoogle"
+        style="display:block"
+        data-ad-client={siteConfig.adsenseClientId}
+        data-ad-slot={slotId}
+        data-ad-format="auto"
+        data-full-width-responsive="true"
+      />
+    </div>
+  </aside>
+)}
+
+<style>
+  .ad-slot--leaderboard .ad-slot__frame {
+    min-height: 250px;
+  }
+
+  .ad-slot--in-grid .ad-slot__frame {
+    min-height: 250px;
+  }
+
+  .ad-slot--rail .ad-slot__frame {
+    min-height: 250px;
+  }
+
+  .ad-slot--end-of-article .ad-slot__frame {
+    min-height: 250px;
+  }
+</style>

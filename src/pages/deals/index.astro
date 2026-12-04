@@ -1,0 +1,97 @@
+---
+import ListingLayout from '../../layouts/ListingLayout.astro';
+import Breadcrumbs from '../../components/layout/Breadcrumbs.astro';
+import StandardProductCard from '../../components/commerce/StandardProductCard.astro';
+import ListingControls from '../../components/commerce/ListingControls.astro';
+import Pagination from '../../components/layout/Pagination.astro';
+import EmptyState from '../../components/common/EmptyState.astro';
+import AdSlot from '../../components/monetization/AdSlot.astro';
+
+import { siteConfig } from '../../config/site.mjs';
+import { getCategories, sortProducts } from '../../lib/catalog';
+import { getPublicCatalogView } from '../../lib/catalog-view';
+
+const catalog = getPublicCatalogView();
+const allDeals = sortProducts(catalog.getActiveProducts(), 'checked-desc');
+const pageSize = siteConfig.pageSize;
+const totalPages = Math.max(1, Math.ceil(allDeals.length / pageSize));
+const pageDeals = allDeals.slice(0, pageSize);
+
+const categories = getCategories();
+const categoryCounts = catalog.getCategoryDealCounts();
+---
+
+<ListingLayout
+  title="All Deals"
+  description="Browse all currently active, manually checked deals across Electronics, Home & Kitchen, Fashion, Appliances, and more."
+  heading="All Deals"
+  kicker="Active catalogue"
+  intro="Every active deal currently published by our editorial desk, ordered by most recently verified price."
+  metaLine={`${allDeals.length} active ${allDeals.length === 1 ? 'deal' : 'deals'}${totalPages > 1 ? ` · Page 1 of ${totalPages}` : ''}`}
+  canonicalPath="/deals/"
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Deals' },
+    ]}
+  />
+
+  <div slot="before-grid" class="category-pills-bar" aria-label="Browse categories">
+    <a href="/deals/" class="pill pill--active">
+      <span>All</span>
+      <span class="pill__count">{allDeals.length}</span>
+    </a>
+    {categories.map((cat) => (
+      <a href={`/category/${cat.slug}/`} class="pill">
+        <span>{cat.name}</span>
+        <span class="pill__count">{categoryCounts[cat.slug] ?? 0}</span>
+      </a>
+    ))}
+  </div>
+
+  <ListingControls
+    slot="filters"
+    gridId="deals-grid"
+    totalCount={allDeals.length}
+    pageStart={pageDeals.length > 0 ? 1 : 0}
+    pageEnd={pageDeals.length}
+    isMultiPage={totalPages > 1}
+  />
+
+  {pageDeals.length > 0 ? (
+    <div id="deals-grid" class="grid grid--products">
+      {pageDeals.map((product) => (
+        <StandardProductCard product={product} />
+      ))}
+    </div>
+  ) : (
+    <EmptyState
+      kicker="All Deals"
+      heading="No active published deals right now."
+      message="New deals appear here once an editor manually verifies the live retailer price and publishes the entry."
+      actions={[
+        { label: 'Return to homepage', href: '/', primary: true },
+        { label: 'Browse stores', href: '/store/' },
+      ]}
+    />
+  )}
+
+  <AdSlot placement="in-grid" />
+
+  <Pagination
+    slot="pagination"
+    currentPage={1}
+    totalPages={totalPages}
+    basePath="/deals"
+  />
+</ListingLayout>
+
+<style>
+  .category-pills-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>

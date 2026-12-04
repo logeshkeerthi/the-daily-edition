@@ -1,0 +1,87 @@
+[
+  {
+    "slug": "electronics",
+    "name": "Electronics",
+    "description": "Audio gear, smartphones, tablets, laptops, and everyday tech reviewed for Indian buyers.",
+    "editorialIntro": "Curated reductions across headphones, smartphones, and daily computing hardware—filtered for genuine value rather than inflated MRP tags.",
+    "featured": true,
+    "subcategories": [
+      { "slug": "headphones-audio", "name": "Headphones & Audio" },
+      { "slug": "smartphones", "name": "Smartphones" },
+      { "slug": "laptops-tablets", "name": "Laptops & Tablets" },
+      { "slug": "wearables", "name": "Wearables" }
+    ]
+  },
+  {
+    "slug": "home-kitchen",
+    "name": "Home & Kitchen",
+    "description": "Cookware, coffee makers, mixer grinders, lighting, and practical home essentials.",
+    "editorialIntro": "Durable kitchen workhorses and everyday home upgrades selected for build quality, Indian voltage compatibility, and after-sales serviceability.",
+    "featured": true,
+    "subcategories": [
+      { "slug": "kitchen-appliances", "name": "Kitchen Appliances" },
+      { "slug": "cookware", "name": "Cookware & Storage" },
+      { "slug": "home-utility", "name": "Home Utility" }
+    ]
+  },
+  {
+    "slug": "fashion",
+    "name": "Fashion",
+    "description": "Everyday footwear, outerwear, workwear basics, and durable travel luggage.",
+    "editorialIntro": "Well-constructed wardrobe staples and dependable footwear from Indian and global labels when seasonal pricing makes sense.",
+    "featured": true,
+    "subcategories": [
+      { "slug": "footwear", "name": "Footwear" },
+      { "slug": "apparel", "name": "Apparel" },
+      { "slug": "luggage-bags", "name": "Luggage & Bags" }
+    ]
+  },
+  {
+    "slug": "beauty",
+    "name": "Beauty",
+    "description": "Skincare staples, sunscreens, haircare tools, and daily grooming essentials.",
+    "editorialIntro": "Ingredient-focused skincare and reliable personal care tools suited for Indian climates, checked for seller authenticity.",
+    "featured": true,
+    "subcategories": [
+      { "slug": "skincare", "name": "Skincare" },
+      { "slug": "grooming", "name": "Grooming" },
+      { "slug": "haircare", "name": "Haircare" }
+    ]
+  },
+  {
+    "slug": "appliances",
+    "name": "Appliances",
+    "description": "Air purifiers, washing machines, fans, vacuums, and climate-control appliances.",
+    "editorialIntro": "Larger household appliances evaluated for energy ratings, filter availability, and long-term running costs in Indian homes.",
+    "featured": true,
+    "subcategories": [
+      { "slug": "air-care", "name": "Air Care" },
+      { "slug": "cleaning", "name": "Cleaning" },
+      { "slug": "cooling-heating", "name": "Cooling & Heating" }
+    ]
+  },
+  {
+    "slug": "gaming",
+    "name": "Gaming",
+    "description": "Controllers, mechanical keyboards, gaming mice, monitors, and handheld accessories.",
+    "editorialIntro": "Peripherals and displays chosen for build consistency, latency performance, and local warranty coverage.",
+    "featured": true,
+    "subcategories": [
+      { "slug": "peripherals", "name": "Peripherals" },
+      { "slug": "monitors", "name": "Monitors" },
+      { "slug": "controllers", "name": "Controllers" }
+    ]
+  },
+  {
+    "slug": "accessories",
+    "name": "Accessories",
+    "description": "GaN chargers, power banks, USB-C hubs, cables, stands, and desk organization.",
+    "editorialIntro": "Small everyday accessories—certified chargers, power banks, and desk tools—where build safety matters more than steep discounts.",
+    "featured": false,
+    "subcategories": [
+      { "slug": "charging-power", "name": "Charging & Power" },
+      { "slug": "desk-setup", "name": "Desk Setup" },
+      { "slug": "cables-adapters", "name": "Cables & Adapters" }
+    ]
+  }
+]

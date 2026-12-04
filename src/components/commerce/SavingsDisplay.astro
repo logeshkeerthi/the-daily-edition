@@ -1,0 +1,41 @@
+---
+import { calculateSavings, formatInr } from '../../lib/format';
+
+interface Props {
+  price: number;
+  originalPrice?: number | null;
+  showAmount?: boolean;
+}
+
+const { price, originalPrice = null, showAmount = false } = Astro.props;
+
+const savings = calculateSavings(price, originalPrice);
+---
+
+{savings && (
+  <span class="savings-display price-numerals">
+    <span class="savings-display__pct">&minus;{savings.percent}%</span>
+    {showAmount && (
+      <span class="savings-display__amt">Save {formatInr(savings.amount)}</span>
+    )}
+  </span>
+)}
+
+<style>
+  .savings-display {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: var(--text-sm);
+  }
+
+  .savings-display__pct {
+    font-weight: 600;
+    color: var(--deal);
+  }
+
+  .savings-display__amt {
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+</style>

@@ -1,0 +1,90 @@
+---
+import type { FaqItem } from '../../lib/types';
+
+interface Props {
+  items: FaqItem[];
+  heading?: string;
+}
+
+const { items, heading = 'Frequently asked questions' } = Astro.props;
+---
+
+{items.length > 0 && (
+  <section class="faq-section" aria-labelledby="faq-heading">
+    <h2 id="faq-heading" class="heading-dot faq-section__heading">{heading}</h2>
+
+    <div class="faq-list">
+      {items.map((item) => (
+        <details class="faq-item">
+          <summary class="faq-item__q">
+            <span>{item.question}</span>
+            <span class="faq-item__icon" aria-hidden="true">+</span>
+          </summary>
+          <div class="faq-item__a">
+            <p>{item.answer}</p>
+          </div>
+        </details>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .faq-section {
+    margin-block: 36px;
+  }
+
+  .faq-section__heading {
+    margin-bottom: 16px;
+  }
+
+  .faq-list {
+    border-top: 1px solid var(--rule);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .faq-item__q {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 16px;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+
+  .faq-item__q::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-item__q:hover {
+    color: var(--indigo);
+  }
+
+  .faq-item__icon {
+    font-size: 1.25rem;
+    font-weight: 400;
+    color: var(--ink-2);
+    flex-shrink: 0;
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .faq-item[open] .faq-item__icon {
+    transform: rotate(45deg);
+  }
+
+  .faq-item__a {
+    padding-bottom: 18px;
+    color: var(--ink-2);
+    font-size: var(--text-ui);
+    line-height: 1.65;
+    max-width: 66ch;
+  }
+</style>

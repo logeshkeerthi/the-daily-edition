@@ -1,0 +1,81 @@
+---
+import StaticLayout from '../layouts/StaticLayout.astro';
+import Breadcrumbs from '../components/layout/Breadcrumbs.astro';
+import { siteConfig } from '../config/site.mjs';
+
+const isReviewed = siteConfig.launch?.legalPagesReviewed === true;
+---
+
+<StaticLayout
+  title="Privacy Policy"
+  description={`Privacy overview for visitors browsing ${siteConfig.brandName}.`}
+  heading="Privacy Policy"
+  kicker="Policy"
+  canonicalPath="/privacy-policy/"
+  noindex={!isReviewed}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Privacy Policy' },
+    ]}
+  />
+
+  {!isReviewed && (
+    <div class="surface-card legal-draft-notice" role="note">
+      <strong>Informational draft:</strong> This page requires operator review before public launch
+      and is not certified legal advice.
+    </div>
+  )}
+
+  <p>
+    {siteConfig.brandName} is a static editorial publication. We do not offer public user accounts,
+    comment sections, or checkout forms, and we aim to minimise data collection wherever possible.
+  </p>
+
+  <h2>Information stored in your browser</h2>
+  <p>
+    If you toggle between light and dark appearance modes, the website stores your preference
+    locally in your browser using <code>localStorage</code> under the key <code>tde-theme</code>.
+    This value stays on your device and is not transmitted to our servers.
+  </p>
+
+  <h2>External retailer links</h2>
+  <p>
+    Clicking a product link takes you to an external retailer website (such as Amazon India,
+    Flipkart, Croma, or Myntra). Once you leave {siteConfig.brandName}, that retailer&rsquo;s own
+    privacy policy and cookie practices apply. Affiliate networks may set cookies or tracking
+    parameters on the destination site to attribute qualifying purchases.
+  </p>
+
+  <h2>Advertising and analytics</h2>
+  <p>
+    Third-party advertising scripts are currently disabled on this site. If display advertising
+    (such as Google AdSense) or privacy-respecting analytics are enabled in the future, this policy
+    will be updated before those scripts are activated.
+  </p>
+
+  <h2>Server logs and hosting</h2>
+  <p>
+    Like most websites, our static hosting provider may record standard HTTP request metadata
+    (such as IP address, user agent, requested path, and timestamp) for security, abuse prevention,
+    and operational reliability.
+  </p>
+
+  <h2>Contact</h2>
+  <p>
+    If you have questions about privacy on this publication, please check our{' '}
+    <a href="/contact/">Contact page</a>.
+  </p>
+</StaticLayout>
+
+<style>
+  .legal-draft-notice {
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    border-left: 3px solid var(--marigold);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+</style>

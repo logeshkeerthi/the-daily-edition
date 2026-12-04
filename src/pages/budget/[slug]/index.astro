@@ -1,0 +1,117 @@
+---
+import ListingLayout from '../../../layouts/ListingLayout.astro';
+import Breadcrumbs from '../../../components/layout/Breadcrumbs.astro';
+import StandardProductCard from '../../../components/commerce/StandardProductCard.astro';
+import ListingControls from '../../../components/commerce/ListingControls.astro';
+import Pagination from '../../../components/layout/Pagination.astro';
+import EmptyState from '../../../components/common/EmptyState.astro';
+import AdSlot from '../../../components/monetization/AdSlot.astro';
+
+import { siteConfig } from '../../../config/site.mjs';
+import { getBudgets, sortProducts } from '../../../lib/catalog';
+import { getPublicCatalogView } from '../../../lib/catalog-view';
+import type { BudgetBracket } from '../../../lib/types';
+
+export function getStaticPaths() {
+  return getBudgets().map((budget) => ({
+    params: { slug: budget.slug },
+    props: { budget },
+  }));
+}
+
+interface Props {
+  budget: BudgetBracket;
+}
+
+const { budget } = Astro.props;
+const catalog = getPublicCatalogView();
+
+const allDeals = sortProducts(catalog.getProductsByBudget(budget.maxPrice), 'price-asc');
+const pageSize = siteConfig.pageSize;
+const totalPages = Math.max(1, Math.ceil(allDeals.length / pageSize));
+const pageDeals = allDeals.slice(0, pageSize);
+
+const allBudgets = getBudgets();
+/** Session 1/2 SEO safeguard: keep thin budget pages (< 8 items) out of search indexes */
+const isThinBudget = allDeals.length < 8;
+---
+
+<ListingLayout
+  title={`Deals ${budget.label}`}
+  description={budget.description}
+  heading={`Deals ${budget.label}`}
+  kicker="Budget discovery"
+  intro={budget.description}
+  metaLine={`${allDeals.length} active ${allDeals.length === 1 ? 'deal' : 'deals'}${totalPages > 1 ? ` · Page 1 of ${totalPages}` : ''}`}
+  canonicalPath={`/budget/${budget.slug}/`}
+  noindex={isThinBudget}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Deals', href: '/deals/' },
+      { label: budget.label },
+    ]}
+  />
+
+  <div slot="before-grid" class="budget-pills-bar" aria-label="Switch budget bracket">
+    {allBudgets.map((item) => {
+      const count = catalog.getProductsByBudget(item.maxPrice).length;
+      return (
+        <a
+          href={`/budget/${item.slug}/`}
+          class:list={['pill', { 'pill--active': item.slug === budget.slug }]}
+          aria-current={item.slug === budget.slug ? 'page' : undefined}
+        >
+          <span class="price-numerals">{item.label}</span>
+          <span class="pill__count">{count}</span>
+        </a>
+      );
+    })}
+  </div>
+
+  <ListingControls
+    slot="filters"
+    gridId={`budget-${budget.slug}-grid`}
+    totalCount={allDeals.length}
+    pageStart={pageDeals.length > 0 ? 1 : 0}
+    pageEnd={pageDeals.length}
+    isMultiPage={totalPages > 1}
+  />
+
+  {pageDeals.length > 0 ? (
+    <div id={`budget-${budget.slug}-grid`} class="grid grid--products">
+      {pageDeals.map((product) => (
+        <StandardProductCard product={product} />
+      ))}
+    </div>
+  ) : (
+    <EmptyState
+      kicker={budget.label}
+      heading={`No active deals ${budget.label.toLowerCase()} yet.`}
+      message="Published deals priced within this bracket will appear automatically once editors verify and publish them."
+      actions={[
+        { label: 'Browse all deals', href: '/deals/', primary: true },
+        { label: 'Explore categories', href: '/#shop-by-category' },
+      ]}
+    />
+  )}
+
+  <AdSlot placement="in-grid" />
+
+  <Pagination
+    slot="pagination"
+    currentPage={1}
+    totalPages={totalPages}
+    basePath={`/budget/${budget.slug}`}
+  />
+</ListingLayout>
+
+<style>
+  .budget-pills-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>

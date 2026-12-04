@@ -1,0 +1,69 @@
+---
+import StaticLayout from '../layouts/StaticLayout.astro';
+import Breadcrumbs from '../components/layout/Breadcrumbs.astro';
+import { siteConfig } from '../config/site.mjs';
+
+const isReviewed = siteConfig.launch?.legalPagesReviewed === true;
+---
+
+<StaticLayout
+  title="Disclaimer"
+  description={`Pricing, product accuracy, and third-party retailer disclaimer for ${siteConfig.brandName}.`}
+  heading="Disclaimer"
+  kicker="Notice"
+  canonicalPath="/disclaimer/"
+  noindex={!isReviewed}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Disclaimer' },
+    ]}
+  />
+
+  {!isReviewed && (
+    <div class="surface-card legal-draft-notice" role="note">
+      <strong>Informational draft:</strong> This page requires operator review before public launch
+      and is not certified legal advice.
+    </div>
+  )}
+
+  <h2>Manual price verification</h2>
+  <p>
+    Prices shown on {siteConfig.brandName} are checked manually by our editorial desk and display
+    the exact date they were last verified. Because online retailers in India frequently adjust
+    pricing, flash offers, coupon eligibility, and seller listings, the live price on the retailer
+    page may differ from the price noted here.
+  </p>
+
+  <h2>No warranty on third-party transactions</h2>
+  <p>
+    {siteConfig.brandName} is an independent publication and is not affiliated with, endorsed by, or
+    responsible for the fulfilment, product quality, warranty service, or return policies of any
+    third-party brand or retailer linked from this site.
+  </p>
+
+  <h2>Product specifications</h2>
+  <p>
+    We strive to record accurate key specifications from official product documentation and
+    retailer listings. Manufacturers occasionally revise hardware revisions, included accessories,
+    or warranty coverage across regions; always verify critical specifications on the retailer or
+    manufacturer page before buying.
+  </p>
+
+  <p>
+    See also our <a href="/affiliate-disclosure/">Affiliate Disclosure</a> and{' '}
+    <a href="/terms/">Terms &amp; Conditions</a>.
+  </p>
+</StaticLayout>
+
+<style>
+  .legal-draft-notice {
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    border-left: 3px solid var(--marigold);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+</style>

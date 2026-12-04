@@ -1,0 +1,26 @@
+---
+import { siteConfig } from '../../config/site.mjs';
+
+interface Props {
+  compact?: boolean;
+}
+
+const { compact = false } = Astro.props;
+const showLink = siteConfig.features?.affiliateDisclosurePageEnabled === true;
+---
+
+<p class:list={['disclosure-bar', { 'disclosure-bar--compact': compact }]}>
+  {siteConfig.affiliateDisclosureShort}
+  {showLink && (
+    <>
+      {' '}
+      <a href="/affiliate-disclosure/">How we work &rarr;</a>
+    </>
+  )}
+</p>
+
+<style>
+  .disclosure-bar--compact {
+    padding: 8px 12px;
+  }
+</style>

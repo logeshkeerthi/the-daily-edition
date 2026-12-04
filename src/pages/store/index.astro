@@ -1,0 +1,111 @@
+---
+import ListingLayout from '../../layouts/ListingLayout.astro';
+import Breadcrumbs from '../../components/layout/Breadcrumbs.astro';
+
+import { getStores } from '../../lib/catalog';
+import { getPublicCatalogView } from '../../lib/catalog-view';
+import { formatCalendarDate } from '../../lib/format';
+
+const catalog = getPublicCatalogView();
+const stores = getStores();
+const storeCounts = catalog.getStoreDealCounts();
+---
+
+<ListingLayout
+  title="Supported Indian Stores"
+  description="Explore curated deals and buying notes across supported Indian ecommerce retailers including Amazon, Flipkart, Croma, Myntra, Tata CLiQ, and Ajio."
+  heading="Stores"
+  kicker="Retailer directory"
+  intro="We track deals across established Indian marketplaces and brand-authorized retailers. Store listings are editorial references, not official brand partnerships."
+  metaLine={`${stores.length} supported retailers`}
+  canonicalPath="/store/"
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Stores' },
+    ]}
+  />
+
+  <div class="grid grid--3">
+    {stores.map((store) => {
+      const count = storeCounts[store.slug] ?? 0;
+      const reviewed = formatCalendarDate(store.notesReviewedAt);
+      return (
+        <article class="surface-card store-card">
+          <div class="store-card__top">
+            <span class="kicker">Retailer</span>
+            <span class="store-card__count price-numerals">
+              {count} {count === 1 ? 'deal' : 'deals'}
+            </span>
+          </div>
+          <h2 class="store-card__name">
+            <a href={`/store/${store.slug}/`}>{store.name}</a>
+          </h2>
+          <p class="store-card__desc">{store.description}</p>
+          {reviewed && (
+            <p class="store-card__note text-muted">Buying notes reviewed {reviewed}</p>
+          )}
+          <a href={`/store/${store.slug}/`} class="text-link store-card__link">
+            View {store.name} deals &rarr;
+          </a>
+        </article>
+      );
+    })}
+  </div>
+</ListingLayout>
+
+<style>
+  .store-card {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 20px;
+  }
+
+  .store-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .store-card__count {
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+
+  .store-card__name {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.18;
+  }
+
+  .store-card__name a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .store-card__name a:hover {
+    color: var(--indigo);
+    text-decoration: underline;
+  }
+
+  .store-card__desc {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  .store-card__note {
+    font-size: var(--text-xs);
+  }
+
+  .store-card__link {
+    margin-top: auto;
+    padding-top: 8px;
+    font-size: var(--text-sm);
+  }
+</style>

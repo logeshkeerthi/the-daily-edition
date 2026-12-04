@@ -1,0 +1,92 @@
+---
+import type { TocHeading } from '../../lib/types';
+
+interface Props {
+  headings: TocHeading[];
+  variant?: 'rail' | 'mobile';
+  title?: string;
+}
+
+const { headings, variant = 'rail', title = 'On this page' } = Astro.props;
+const visibleHeadings = headings.filter((h) => h.depth >= 2 && h.depth <= 3);
+---
+
+{visibleHeadings.length > 0 && variant === 'rail' && (
+  <nav class="toc-rail surface-card" aria-label={title}>
+    <p class="kicker toc-rail__heading">{title}</p>
+    <ol class="toc-list">
+      {visibleHeadings.map((h) => (
+        <li class:list={[{ 'toc-list__sub': h.depth === 3 }]}>
+          <a href={`#${h.slug}`}>{h.text}</a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+)}
+
+{visibleHeadings.length > 0 && variant === 'mobile' && (
+  <details class="filter-panel toc-mobile">
+    <summary>
+      <span>{title}</span>
+      <span class="kicker">{visibleHeadings.length} sections</span>
+    </summary>
+    <nav aria-label={title} class="toc-mobile__nav">
+      <ol class="toc-list">
+        {visibleHeadings.map((h) => (
+          <li class:list={[{ 'toc-list__sub': h.depth === 3 }]}>
+            <a href={`#${h.slug}`}>{h.text}</a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  </details>
+)}
+
+<style>
+  .toc-rail {
+    padding: 18px 20px;
+  }
+
+  .toc-rail__heading {
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .toc-mobile__nav {
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    margin-top: 8px;
+  }
+
+  @media (min-width: 1100px) {
+    .toc-mobile {
+      display: none;
+    }
+  }
+
+  .toc-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: var(--text-sm);
+  }
+
+  .toc-list__sub {
+    padding-left: 14px;
+    font-size: var(--text-xs);
+  }
+
+  .toc-list a {
+    color: var(--ink-2);
+    text-decoration: none;
+    display: block;
+    line-height: 1.4;
+  }
+
+  .toc-list a:hover {
+    color: var(--indigo);
+    text-decoration: underline;
+  }
+</style>

@@ -1,0 +1,80 @@
+---
+import ListingLayout from '../../../layouts/ListingLayout.astro';
+import Breadcrumbs from '../../../components/layout/Breadcrumbs.astro';
+import StandardProductCard from '../../../components/commerce/StandardProductCard.astro';
+import ListingControls from '../../../components/commerce/ListingControls.astro';
+import Pagination from '../../../components/layout/Pagination.astro';
+import AdSlot from '../../../components/monetization/AdSlot.astro';
+
+import { siteConfig } from '../../../config/site.mjs';
+import { sortProducts } from '../../../lib/catalog';
+import { getPublicCatalogView } from '../../../lib/catalog-view';
+
+export function getStaticPaths() {
+  const catalog = getPublicCatalogView();
+  const allDeals = sortProducts(catalog.getActiveProducts(), 'checked-desc');
+  const pageSize = siteConfig.pageSize;
+  const totalPages = Math.ceil(allDeals.length / pageSize);
+
+  const paths = [];
+  for (let page = 2; page <= totalPages; page++) {
+    const start = (page - 1) * pageSize;
+    paths.push({
+      params: { page: String(page) },
+      props: {
+        currentPage: page,
+        totalPages,
+        totalCount: allDeals.length,
+        pageStart: start + 1,
+        pageEnd: Math.min(start + pageSize, allDeals.length),
+        pageDeals: allDeals.slice(start, start + pageSize),
+      },
+    });
+  }
+  return paths;
+}
+
+const { currentPage, totalPages, totalCount, pageStart, pageEnd, pageDeals } = Astro.props;
+---
+
+<ListingLayout
+  title={`All Deals — Page ${currentPage}`}
+  description={`Page ${currentPage} of active, manually checked deals across India on ${siteConfig.brandName}.`}
+  heading="All Deals"
+  kicker={`Active catalogue · Page ${currentPage} of ${totalPages}`}
+  metaLine={`Showing ${pageStart}–${pageEnd} of ${totalCount} active deals`}
+  canonicalPath={`/deals/page/${currentPage}/`}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Deals', href: '/deals/' },
+      { label: `Page ${currentPage}` },
+    ]}
+  />
+
+  <ListingControls
+    slot="filters"
+    gridId="deals-grid"
+    totalCount={totalCount}
+    pageStart={pageStart}
+    pageEnd={pageEnd}
+    isMultiPage={true}
+  />
+
+  <div id="deals-grid" class="grid grid--products">
+    {pageDeals.map((product) => (
+      <StandardProductCard product={product} />
+    ))}
+  </div>
+
+  <AdSlot placement="in-grid" />
+
+  <Pagination
+    slot="pagination"
+    currentPage={currentPage}
+    totalPages={totalPages}
+    basePath="/deals"
+  />
+</ListingLayout>

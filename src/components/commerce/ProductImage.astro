@@ -1,0 +1,114 @@
+---
+import { Image } from 'astro:assets';
+import { resolveProductImage } from '../../lib/images';
+
+interface Props {
+  src: string;
+  alt: string;
+  aspect?: 'square' | 'portrait' | 'thumb';
+  sizes?: string;
+  loading?: 'lazy' | 'eager';
+  fetchpriority?: 'high' | 'low' | 'auto';
+  expired?: boolean;
+}
+
+const {
+  src,
+  alt,
+  aspect = 'square',
+  sizes = aspect === 'thumb'
+    ? '64px'
+    : aspect === 'portrait'
+      ? '(max-width: 700px) 92vw, 420px'
+      : '(max-width: 700px) 46vw, (max-width: 1100px) 30vw, 280px',
+  loading = 'lazy',
+  fetchpriority = 'auto',
+  expired = false,
+} = Astro.props;
+
+const imageMeta = resolveProductImage(src);
+const widths = aspect === 'thumb' ? [64, 128] : [320, 480, 640];
+---
+
+<div
+  class:list={[
+    'product-well',
+    `product-well--${aspect}`,
+    { 'product-well--expired': expired },
+  ]}
+>
+  {imageMeta ? (
+    <Image
+      src={imageMeta}
+      alt={alt}
+      widths={widths}
+      sizes={sizes}
+      format="webp"
+      loading={loading}
+      decoding={loading === 'eager' ? 'sync' : 'async'}
+      fetchpriority={fetchpriority}
+      class="product-well__img"
+    />
+  ) : (
+    <div class="product-well__fallback" role="img" aria-label={`Image unavailable for ${alt}`}>
+      <span class="kicker">Image pending</span>
+    </div>
+  )}
+</div>
+
+<style>
+  .product-well {
+    position: relative;
+    width: 100%;
+    background-color: var(--product-well-bg);
+    border-radius: var(--radius-well);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .product-well--square {
+    aspect-ratio: 1 / 1;
+    padding: 8%;
+  }
+
+  .product-well--portrait {
+    aspect-ratio: 4 / 5;
+    padding: 6%;
+  }
+
+  .product-well--thumb {
+    width: 64px;
+    height: 64px;
+    aspect-ratio: 1 / 1;
+    flex-shrink: 0;
+    padding: 4px;
+    border: 1px solid var(--rule);
+  }
+
+  .product-well__img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    transition: transform var(--dur-base) var(--ease-out);
+  }
+
+  .product-well--expired .product-well__img {
+    filter: grayscale(0.75);
+    opacity: 0.78;
+  }
+
+  .product-well__fallback {
+    width: 100%;
+    height: 100%;
+    background-color: var(--sand);
+    border: 1px dashed var(--rule);
+    border-radius: var(--radius-well);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 8px;
+  }
+</style>

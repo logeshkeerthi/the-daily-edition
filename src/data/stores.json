@@ -1,0 +1,50 @@
+[
+  {
+    "slug": "amazon",
+    "name": "Amazon",
+    "domains": ["amazon.in", "amzn.to"],
+    "description": "Broad Indian marketplace catalogue spanning electronics, home essentials, books, and everyday appliances.",
+    "buyingNotes": "Check seller ratings, return window type (replacement vs. refund), and whether bank offers require specific cards before checkout.",
+    "notesReviewedAt": "2026-12-01"
+  },
+  {
+    "slug": "flipkart",
+    "name": "Flipkart",
+    "domains": ["flipkart.com", "fkrt.it"],
+    "description": "Major Indian ecommerce retailer with strong smartphone, appliance, and home catalogues.",
+    "buyingNotes": "Verify Open-Box Delivery eligibility on electronics and confirm service-centre vs. seller replacement terms on the product page.",
+    "notesReviewedAt": "2026-12-01"
+  },
+  {
+    "slug": "croma",
+    "name": "Croma",
+    "domains": ["croma.com"],
+    "description": "Tata-owned omnichannel electronics and home appliances retailer across India.",
+    "buyingNotes": "Useful for large appliances and flagship tech when online pricing matches store pickup availability and brand warranty terms.",
+    "notesReviewedAt": "2026-12-01"
+  },
+  {
+    "slug": "myntra",
+    "name": "Myntra",
+    "domains": ["myntra.com"],
+    "description": "Dedicated Indian fashion, footwear, luggage, and personal care platform.",
+    "buyingNotes": "Check size charts carefully and verify return/exchange eligibility on heavily discounted seasonal footwear and apparel.",
+    "notesReviewedAt": "2026-12-01"
+  },
+  {
+    "slug": "tata-cliq",
+    "name": "Tata CLiQ",
+    "domains": ["tatacliq.com"],
+    "description": "Brand-authorized fashion, watches, footwear, and consumer electronics platform.",
+    "buyingNotes": "Focuses on authorized brand sellers; confirm delivery timelines and return windows by brand before ordering.",
+    "notesReviewedAt": "2026-12-01"
+  },
+  {
+    "slug": "ajio",
+    "name": "Ajio",
+    "domains": ["ajio.com"],
+    "description": "Reliance Retail fashion, streetwear, and footwear storefront in India.",
+    "buyingNotes": "Coupon codes often apply only above minimum cart thresholds; inspect final cart price rather than banner percentages.",
+    "notesReviewedAt": "2026-12-01"
+  }
+]

@@ -1,0 +1,78 @@
+---
+import StaticLayout from '../layouts/StaticLayout.astro';
+import Breadcrumbs from '../components/layout/Breadcrumbs.astro';
+import { siteConfig } from '../config/site.mjs';
+
+const isReviewed = siteConfig.launch?.legalPagesReviewed === true;
+---
+
+<StaticLayout
+  title="Affiliate Disclosure"
+  description={`How affiliate links and retailer commissions work on ${siteConfig.brandName}.`}
+  heading="Affiliate Disclosure"
+  kicker="Transparency"
+  canonicalPath="/affiliate-disclosure/"
+  noindex={!isReviewed}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Affiliate Disclosure' },
+    ]}
+  />
+
+  {!isReviewed && (
+    <div class="surface-card legal-draft-notice" role="note">
+      <strong>Informational draft:</strong> This page requires operator review before public launch
+      and is not certified legal advice.
+    </div>
+  )}
+
+  <p>
+    {siteConfig.brandName} participates in retailer affiliate programmes. When you click an outbound
+    retailer link on this website and make a qualifying purchase, we may earn a small commission at
+    no extra cost to you.
+  </p>
+
+  <h2>How affiliate links are marked</h2>
+  <ul>
+    <li>
+      Deal listings, product pages, buying guides, and comparisons display a visible affiliate
+      disclosure above or alongside outbound retailer buttons.
+    </li>
+    <li>
+      Outbound retailer links include <code>rel="nofollow sponsored noopener"</code> and open in a
+      new browser tab.
+    </li>
+  </ul>
+
+  <h2>Editorial independence</h2>
+  <p>
+    Affiliate commissions help support the operation of this publication, but they never determine
+    which products we cover, how we rank picks in buying guides, or which product wins a side-by-side
+    comparison. We include non-affiliated products whenever they are the better recommendation for
+    Indian shoppers.
+  </p>
+
+  <h2>Sponsored placements</h2>
+  <p>
+    Any paid or sponsored placement is clearly labelled as <strong>Sponsored</strong> and is kept
+    separate from our independent <em>Editor&rsquo;s Selection</em> shelves and editorial badges.
+  </p>
+
+  <p>
+    For more about how we verify prices and pick products, read{' '}
+    <a href="/about/#how-we-work">About &amp; How We Work</a>.
+  </p>
+</StaticLayout>
+
+<style>
+  .legal-draft-notice {
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    border-left: 3px solid var(--marigold);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+</style>

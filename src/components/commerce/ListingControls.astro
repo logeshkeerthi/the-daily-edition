@@ -1,0 +1,133 @@
+---
+interface Props {
+  gridId: string;
+  totalCount: number;
+  pageStart: number;
+  pageEnd: number;
+  isMultiPage?: boolean;
+}
+
+const {
+  gridId,
+  totalCount,
+  pageStart,
+  pageEnd,
+  isMultiPage = false,
+} = Astro.props;
+
+const countText =
+  totalCount === 0
+    ? '0 active deals'
+    : isMultiPage
+      ? `Showing ${pageStart}–${pageEnd} of ${totalCount} active deals`
+      : `${totalCount} active ${totalCount === 1 ? 'deal' : 'deals'}`;
+---
+
+{totalCount > 0 && (
+  <div class="listing-controls" data-listing-controls data-grid-target={gridId}>
+    <!-- Desktop inline controls -->
+    <div class="listing-controls__desktop">
+      <p class="listing-controls__count price-numerals">{countText}</p>
+      <div class="listing-controls__sort">
+        <label for={`${gridId}-sort-desktop`} class="listing-controls__label">
+          Sort{isMultiPage ? ' this page' : ''}
+        </label>
+        <select id={`${gridId}-sort-desktop`} class="input-field listing-controls__select" data-sort-select>
+          <option value="default">Featured / Latest</option>
+          <option value="checked-desc">Recently checked</option>
+          <option value="discount-desc">Biggest discount</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+        <button type="button" class="btn btn--secondary btn--compact" data-sort-reset hidden>
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile native <details> panel (zero modal/sheet JS) -->
+    <details class="filter-panel listing-controls__mobile">
+      <summary>
+        <span class="price-numerals">{countText}</span>
+        <span class="kicker">Sort</span>
+      </summary>
+      <div class="listing-controls__mobile-body">
+        <label for={`${gridId}-sort-mobile`} class="listing-controls__label">
+          Sort{isMultiPage ? ' this page' : ''}
+        </label>
+        <select id={`${gridId}-sort-mobile`} class="input-field listing-controls__select" data-sort-select>
+          <option value="default">Featured / Latest</option>
+          <option value="checked-desc">Recently checked</option>
+          <option value="discount-desc">Biggest discount</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+        <button type="button" class="btn btn--secondary btn--compact" data-sort-reset hidden>
+          Reset order
+        </button>
+      </div>
+    </details>
+  </div>
+)}
+
+<script>
+  import '../../scripts/listing-sort.js';
+</script>
+
+<style>
+  .listing-controls__desktop {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 16px;
+    background-color: var(--sand);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+  }
+
+  .listing-controls__count {
+    font-size: var(--text-sm);
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+
+  .listing-controls__sort {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .listing-controls__label {
+    font-size: var(--text-xs);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--ink-2);
+  }
+
+  .listing-controls__select {
+    min-height: 40px;
+    padding-block: 6px;
+    font-size: var(--text-sm);
+  }
+
+  .listing-controls__mobile-body {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  @media (min-width: 700px) {
+    .listing-controls__desktop {
+      display: flex;
+    }
+
+    .listing-controls__mobile {
+      display: none;
+    }
+  }
+</style>

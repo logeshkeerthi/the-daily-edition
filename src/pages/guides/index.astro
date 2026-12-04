@@ -1,0 +1,51 @@
+---
+import ListingLayout from '../../layouts/ListingLayout.astro';
+import Breadcrumbs from '../../components/layout/Breadcrumbs.astro';
+import BuyingGuideCard from '../../components/editorial/BuyingGuideCard.astro';
+import EmptyState from '../../components/common/EmptyState.astro';
+import { getCategoryBySlug } from '../../lib/catalog';
+import { getPublishedGuides, toGuideCard } from '../../lib/editorial';
+
+const guides = await getPublishedGuides();
+---
+
+<ListingLayout
+  title="Buying Guides"
+  description="Practical buying guides for Indian shoppers: what to check, who each option suits, and how we keep prices transparent."
+  heading="Buying Guides"
+  kicker="Editorial"
+  intro="Plain-language guides that explain what matters before you buy. Product prices always link back to our manually checked catalogue."
+  metaLine={guides.length > 0 ? `${guides.length} ${guides.length === 1 ? 'guide' : 'guides'}` : undefined}
+  canonicalPath="/guides/"
+  noindex={guides.length === 0}
+  showDisclosure={guides.length > 0}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Guides' },
+    ]}
+  />
+
+  {guides.length > 0 ? (
+    <div class="grid grid--3">
+      {guides.map((g) => (
+        <BuyingGuideCard
+          guide={toGuideCard(g, getCategoryBySlug(g.data.category)?.name)}
+          variant="card"
+        />
+      ))}
+    </div>
+  ) : (
+    <EmptyState
+      kicker="Buying Guides"
+      heading="Our first guides are in editorial review."
+      message="We publish a guide only when it is genuinely useful and linked to products we have checked. In the meantime, browse deals by category or store."
+      actions={[
+        { label: 'Browse all deals', href: '/deals/', primary: true },
+        { label: 'Browse stores', href: '/store/' },
+      ]}
+    />
+  )}
+</ListingLayout>

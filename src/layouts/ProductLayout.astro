@@ -1,0 +1,98 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import { siteConfig } from '../config/site.mjs';
+
+interface Props {
+  title: string;
+  description?: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+  ogImage?: string;
+  sponsored?: boolean;
+  sponsorName?: string;
+}
+
+const {
+  title,
+  description,
+  canonicalPath,
+  noindex = true,
+  ogImage,
+  sponsored = false,
+  sponsorName = '',
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  noindex={noindex}
+  ogImage={ogImage}
+>
+  <slot name="head" slot="head" />
+
+  <article class="band band--paper band--compact product-page">
+    <div class="container">
+      <slot name="breadcrumbs" />
+
+      <div class="product-page__disclosures stack-sm">
+        {sponsored && (
+          <p class="disclosure-bar product-page__sponsor-banner">
+            <strong>Sponsored disclosure:</strong> Paid partnership
+            {sponsorName ? ` with ${sponsorName}` : ''}. Sponsored placements are never marked as Editor&rsquo;s Picks.
+          </p>
+        )}
+        <p class="disclosure-bar">
+          {siteConfig.affiliateDisclosureShort}{' '}
+          <a href="/affiliate-disclosure/">Affiliate disclosure →</a>
+        </p>
+      </div>
+
+      <div class="product-hero-grid product-page__hero">
+        <div class="product-page__media">
+          <slot name="media" />
+        </div>
+        <div class="product-page__summary">
+          <slot name="summary" />
+        </div>
+      </div>
+
+      <div class="product-page__details stack-lg">
+        <slot />
+      </div>
+    </div>
+  </article>
+
+  {Astro.slots.has('related') && (
+    <section class="band band--sand">
+      <div class="container">
+        <slot name="related" />
+      </div>
+    </section>
+  )}
+
+  {Astro.slots.has('sticky-cta') && (
+    <slot name="sticky-cta" />
+  )}
+</BaseLayout>
+
+<style>
+  .product-page__disclosures {
+    margin-bottom: 24px;
+  }
+
+  .product-page__sponsor-banner {
+    border-color: var(--ink-2);
+    color: var(--ink);
+  }
+
+  .product-page__hero {
+    padding-bottom: clamp(28px, 4vw, 44px);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .product-page__details {
+    padding-top: clamp(28px, 4vw, 44px);
+  }
+</style>

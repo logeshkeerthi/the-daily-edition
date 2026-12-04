@@ -1,0 +1,49 @@
+---
+import { siteConfig } from '../../config/site.mjs';
+import type { BreadcrumbItem } from '../../lib/types';
+
+interface Props {
+  items: BreadcrumbItem[];
+  includeSchema?: boolean;
+}
+
+const { items, includeSchema = true } = Astro.props;
+
+const schemaData = includeSchema
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: items.map((item, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        name: item.label,
+        ...(item.href
+          ? { item: new URL(item.href, `${siteConfig.siteUrl}/`).toString() }
+          : {}),
+      })),
+    }
+  : null;
+---
+
+{items.length > 0 && (
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <ol>
+      {items.map((item, idx) => {
+        const isLast = idx === items.length - 1;
+        return (
+          <li>
+            {item.href && !isLast ? (
+              <a href={item.href}>{item.label}</a>
+            ) : (
+              <span aria-current={isLast ? 'page' : undefined}>{item.label}</span>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  </nav>
+)}
+
+{schemaData && (
+  <script type="application/ld+json" set:html={JSON.stringify(schemaData)} />
+)}

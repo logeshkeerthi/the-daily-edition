@@ -1,0 +1,181 @@
+/* ==========================================================================
+   Typography — Self-Hosted Newsreader & Inter Variable Fonts
+   ========================================================================== */
+
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-variable.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Newsreader';
+  src: url('/fonts/newsreader-italic-variable.woff2') format('woff2');
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Display & Editorial Headings */
+.display-title,
+h1 {
+  font-family: var(--font-display);
+  font-size: var(--text-display);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+  font-optical-sizing: auto;
+  color: inherit;
+}
+
+.section-title,
+h2 {
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  font-optical-sizing: auto;
+  color: inherit;
+}
+
+/* Signature Indigo Full Stop (Marigold on dark ink bands for contrast) */
+.heading-dot::after {
+  content: '.';
+  color: var(--indigo);
+}
+
+.band--ink .heading-dot::after {
+  color: var(--marigold);
+}
+
+h3 {
+  font-family: var(--font-sans);
+  font-size: var(--text-h3);
+  font-weight: 650;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+
+h4 {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+/* Labels & Kickers */
+.kicker {
+  font-family: var(--font-sans);
+  font-size: var(--text-kicker);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+
+.band--ink .kicker {
+  color: var(--ink-surface-muted);
+}
+
+.dateline {
+  display: inline-block;
+  padding-bottom: 6px;
+  border-bottom: 2px solid var(--marigold);
+}
+
+/* Editorial Italic Notes & Decks */
+.editorial-deck {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: clamp(1.1rem, 1rem + 0.45vw, 1.35rem);
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.band--ink .editorial-deck {
+  color: var(--ink-surface-muted);
+}
+
+.editorial-note {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  color: var(--ink-2);
+}
+
+/* Prices & Tabular Numerals */
+.price-numerals {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum' 1;
+}
+
+/* Long-Form Editorial Prose */
+.prose {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: 1.7;
+  max-width: 68ch;
+  color: var(--ink);
+}
+
+.prose > * + * {
+  margin-top: 1.15em;
+}
+
+.prose h2 {
+  margin-top: 2em;
+  margin-bottom: 0.5em;
+  font-size: clamp(1.45rem, 1.2rem + 1vw, 1.9rem);
+}
+
+.prose h3 {
+  margin-top: 1.6em;
+  margin-bottom: 0.4em;
+}
+
+.prose ul,
+.prose ol {
+  padding-left: 1.35em;
+}
+
+.prose li + li {
+  margin-top: 0.45em;
+}
+
+.prose blockquote {
+  padding-left: 1rem;
+  border-left: 2px solid var(--marigold);
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--ink-2);
+}
+
+.prose hr {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin: 2rem 0;
+}
+
+.text-muted {
+  color: var(--ink-2);
+}
+
+.band--ink .text-muted {
+  color: var(--ink-surface-muted);
+}

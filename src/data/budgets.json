@@ -1,0 +1,32 @@
+[
+  {
+    "slug": "under-500",
+    "label": "Under ₹500",
+    "maxPrice": 500,
+    "description": "Practical everyday finds and small accessories priced at ₹500 or below."
+  },
+  {
+    "slug": "under-1000",
+    "label": "Under ₹1,000",
+    "maxPrice": 1000,
+    "description": "Well-built daily essentials, grooming staples, and cables under ₹1,000."
+  },
+  {
+    "slug": "under-2500",
+    "label": "Under ₹2,500",
+    "maxPrice": 2500,
+    "description": "Audio gear, kitchen workhorses, and chargers priced up to ₹2,500."
+  },
+  {
+    "slug": "under-5000",
+    "label": "Under ₹5,000",
+    "maxPrice": 5000,
+    "description": "Mid-range tech, cookware, footwear, and gaming peripherals under ₹5,000."
+  },
+  {
+    "slug": "under-10000",
+    "label": "Under ₹10,000",
+    "maxPrice": 10000,
+    "description": "Air purifiers, monitors, appliances, and audio upgrades under ₹10,000."
+  }
+]

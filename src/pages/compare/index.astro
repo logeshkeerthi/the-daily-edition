@@ -1,0 +1,53 @@
+---
+import ListingLayout from '../../layouts/ListingLayout.astro';
+import Breadcrumbs from '../../components/layout/Breadcrumbs.astro';
+import ComparisonCard from '../../components/editorial/ComparisonCard.astro';
+import EmptyState from '../../components/common/EmptyState.astro';
+import { getResolvedComparisons } from '../../lib/editorial';
+
+const comparisons = await getResolvedComparisons();
+---
+
+<ListingLayout
+  title="Product Comparisons"
+  description="Side-by-side comparisons built from our manually checked product records: prices, retailers and specifications in one place."
+  heading="Product Comparisons"
+  kicker="Editorial"
+  intro="Each comparison is built from the same product records as our deal pages, so prices and check dates always match."
+  metaLine={comparisons.length > 0 ? `${comparisons.length} ${comparisons.length === 1 ? 'comparison' : 'comparisons'}` : undefined}
+  canonicalPath="/compare/"
+  noindex={comparisons.length === 0}
+  showDisclosure={comparisons.length > 0}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Compare' },
+    ]}
+  />
+
+  {comparisons.length > 0 ? (
+    <div class="grid grid--3">
+      {comparisons.map((c) => (
+        <ComparisonCard
+          title={c.entry.data.title}
+          href={`/compare/${c.entry.id}/`}
+          verdict={c.entry.data.verdict}
+          productA={c.productA}
+          productB={c.productB}
+        />
+      ))}
+    </div>
+  ) : (
+    <EmptyState
+      kicker="Comparisons"
+      heading="No comparisons published yet."
+      message="We only compare products that both appear in our checked catalogue, and only when the comparison helps a real buying decision. Browse deals by category in the meantime."
+      actions={[
+        { label: 'Browse all deals', href: '/deals/', primary: true },
+        { label: 'Buying guides', href: '/guides/' },
+      ]}
+    />
+  )}
+</ListingLayout>

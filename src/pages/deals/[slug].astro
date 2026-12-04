@@ -1,0 +1,319 @@
+---
+import { getImage } from 'astro:assets';
+import ProductLayout from '../../layouts/ProductLayout.astro';
+import Breadcrumbs from '../../components/layout/Breadcrumbs.astro';
+import JsonLd from '../../components/common/JsonLd.astro';
+import ProductImage from '../../components/commerce/ProductImage.astro';
+import StoreLabel from '../../components/commerce/StoreLabel.astro';
+import EditorialBadge from '../../components/commerce/EditorialBadge.astro';
+import PriceDisplay from '../../components/commerce/PriceDisplay.astro';
+import SavingsDisplay from '../../components/commerce/SavingsDisplay.astro';
+import PriceCheckedTimestamp from '../../components/commerce/PriceCheckedTimestamp.astro';
+import ProductCTA from '../../components/commerce/ProductCTA.astro';
+import DealSnapshot from '../../components/commerce/DealSnapshot.astro';
+import RelatedProducts from '../../components/commerce/RelatedProducts.astro';
+import StickyProductBar from '../../components/commerce/StickyProductBar.astro';
+import BuyingGuideCard from '../../components/editorial/BuyingGuideCard.astro';
+import AdSlot from '../../components/monetization/AdSlot.astro';
+
+import { getPublicCatalogView } from '../../lib/catalog-view';
+import { getCategoryBySlug, isProductIndexable } from '../../lib/catalog';
+import { formatCalendarDate, formatInr } from '../../lib/format';
+import { resolveProductImage } from '../../lib/images';
+import {
+  getComparisonsForProduct,
+  getGuidesForProduct,
+  toComparisonCard,
+  toGuideCard,
+} from '../../lib/editorial';
+import { productJsonLd } from '../../lib/seo';
+import type { EnrichedProduct } from '../../lib/types';
+
+export function getStaticPaths() {
+  // Public catalog view only: published, non-sample, non-archived (active + expired).
+  const catalog = getPublicCatalogView();
+  return catalog.getVisibleProducts().map((product) => ({
+    params: { slug: product.slug },
+    props: { product },
+  }));
+}
+
+interface Props {
+  product: EnrichedProduct;
+}
+
+const { product } = Astro.props;
+const catalog = getPublicCatalogView();
+
+const indexable = isProductIndexable(product);
+const category = getCategoryBySlug(product.category);
+const related = catalog.getRelatedProducts(product, 4);
+const guides = await getGuidesForProduct(product.slug, product.relatedGuides ?? []);
+const comparisons = await getComparisonsForProduct(product.slug, product.relatedComparisons ?? []);
+
+const imageMeta = resolveProductImage(product.image);
+const ogImage = imageMeta
+  ? (await getImage({ src: imageMeta, width: 800, format: 'webp' })).src
+  : undefined;
+
+const checked = formatCalendarDate(product.priceCheckedAt);
+const expiredDate = product.expiredAt ? formatCalendarDate(product.expiredAt) : '';
+
+const truncate = (text: string, max: number) =>
+  text.length <= max ? text : `${text.slice(0, max - 1).trimEnd()}…`;
+const metaDescription = truncate(
+  `${product.shortNote ? `${product.shortNote} ` : ''}${product.title} — noted price ${formatInr(product.price)} at ${product.storeName}, checked ${checked}.`,
+  158
+);
+
+const paragraphs = (product.editorialTake ?? '')
+  .split(/\n{2,}/)
+  .map((p) => p.trim())
+  .filter(Boolean);
+const highlights = product.highlights ?? [];
+const whoBuy = product.whoShouldBuy ?? [];
+const whoSkip = product.whoShouldNotBuy ?? [];
+const specEntries = Object.entries(product.specs ?? {});
+
+// Product structured data only for indexable, non-expired records; never ratings/reviews/availability.
+const productSchema =
+  indexable && !product.expired ? productJsonLd(product, ogImage, product.shortNote || product.title) : null;
+
+const breadcrumbs = [
+  { label: 'Home', href: '/' },
+  { label: 'Deals', href: '/deals/' },
+  { label: category?.name ?? product.categoryName, href: `/category/${product.category}/` },
+  { label: product.title },
+];
+---
+
+<ProductLayout
+  title={product.title}
+  description={metaDescription}
+  canonicalPath={product.url}
+  noindex={!indexable}
+  ogImage={ogImage}
+  sponsored={product.sponsored}
+  sponsorName={product.sponsorName}
+>
+  {productSchema && <JsonLd slot="head" data={productSchema} />}
+
+  <Breadcrumbs slot="breadcrumbs" items={breadcrumbs} />
+
+  <div slot="media">
+    <ProductImage
+      src={product.image}
+      alt={product.imageAlt || product.title}
+      aspect="square"
+      loading="eager"
+      fetchpriority="high"
+      sizes="(max-width: 900px) 92vw, 420px"
+      expired={product.expired}
+    />
+  </div>
+
+  <div slot="summary" class="product-summary stack-md">
+    <div class="product-summary__meta">
+      <StoreLabel storeSlug={product.store} storeName={product.storeName} linked={true} />
+      {!product.sponsored && <EditorialBadge badge={product.badge} sponsored={false} />}
+    </div>
+
+    <h1>{product.title}</h1>
+
+    {product.shortNote && <p class="editorial-deck">{product.shortNote}</p>}
+
+    {product.expired && (
+      <p class="disclosure-bar product-summary__ended" role="status">
+        <strong>This deal has ended{expiredDate ? ` (${expiredDate})` : ''}.</strong> We keep this page
+        for reference. The price below was noted before the deal ended; check the retailer for the
+        current price or see the active alternatives further down.
+      </p>
+    )}
+
+    <div class="product-summary__pricing">
+      <PriceDisplay price={product.price} originalPrice={product.originalPrice} size="lg" />
+      <SavingsDisplay price={product.price} originalPrice={product.originalPrice} showAmount={true} />
+    </div>
+
+    <PriceCheckedTimestamp priceCheckedAt={product.priceCheckedAt} />
+
+    <div data-primary-cta class="product-summary__cta">
+      <ProductCTA
+        href={product.link}
+        storeName={product.storeName}
+        productTitle={product.title}
+        expired={product.expired}
+        fullWidth={true}
+      />
+    </div>
+
+    <p class="text-muted product-summary__note">
+      {catalog.isDemoCatalogue
+        ? 'Sample listing: Shown price, savings, and retailer link are illustrative demonstration content and have not been verified as a current offer.'
+        : `Retailer prices and availability can change at any time. Always confirm the final price on ${product.storeName}’s page before you buy.`}
+    </p>
+  </div>
+
+  <DealSnapshot product={product} />
+
+  {paragraphs.length > 0 && (
+    <section aria-labelledby="editors-take-heading" class="detail-section">
+      <h2 id="editors-take-heading" class="heading-dot">Editor&rsquo;s take</h2>
+      <div class="prose">
+        {paragraphs.map((p) => <p>{p}</p>)}
+      </div>
+    </section>
+  )}
+
+  {highlights.length > 0 && (
+    <section aria-labelledby="highlights-heading" class="detail-section">
+      <h2 id="highlights-heading" class="heading-dot">Highlights</h2>
+      <ul class="detail-list">
+        {highlights.map((h) => <li>{h}</li>)}
+      </ul>
+    </section>
+  )}
+
+  {(whoBuy.length > 0 || whoSkip.length > 0) && (
+    <section aria-labelledby="fit-heading" class="detail-section">
+      <h2 id="fit-heading" class="heading-dot">Is it for you?</h2>
+      <div class="grid grid--2">
+        {whoBuy.length > 0 && (
+          <div class="surface-card fit-card">
+            <p class="kicker fit-card__kicker fit-card__kicker--yes">Who should buy it</p>
+            <ul class="detail-list">
+              {whoBuy.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        )}
+        {whoSkip.length > 0 && (
+          <div class="surface-card fit-card">
+            <p class="kicker fit-card__kicker">Who should skip it</p>
+            <ul class="detail-list">
+              {whoSkip.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+    </section>
+  )}
+
+  {specEntries.length > 0 && (
+    <section aria-labelledby="specs-heading" class="detail-section">
+      <h2 id="specs-heading" class="heading-dot">Key specifications</h2>
+      <div class="table-wrap">
+        <table class="editorial-table spec-table">
+          <caption class="sr-only">Specifications for {product.title}</caption>
+          <tbody>
+            {specEntries.map(([label, value]) => (
+              <tr>
+                <th scope="row">{label}</th>
+                <td>{value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+
+  {guides.length > 0 && (
+    <section aria-labelledby="guides-heading" class="detail-section">
+      <h2 id="guides-heading" class="heading-dot">Buying guides featuring this product</h2>
+      <div>
+        {guides.map((g) => (
+          <BuyingGuideCard guide={toGuideCard(g)} variant="row" />
+        ))}
+      </div>
+    </section>
+  )}
+
+  {comparisons.length > 0 && (
+    <section aria-labelledby="comparisons-heading" class="detail-section">
+      <h2 id="comparisons-heading" class="heading-dot">Related comparisons</h2>
+      <div>
+        {comparisons.map((c) => (
+          <BuyingGuideCard guide={toComparisonCard(c.entry)} variant="row" />
+        ))}
+      </div>
+    </section>
+  )}
+
+  {related.length > 0 && (
+    <div slot="related">
+      <RelatedProducts
+        products={related}
+        heading={product.expired ? 'Active alternatives' : 'Related active deals'}
+      />
+      <AdSlot placement="end-of-article" />
+    </div>
+  )}
+
+  <StickyProductBar slot="sticky-cta" product={product} />
+</ProductLayout>
+
+<style>
+  .product-summary__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .product-summary__pricing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 14px;
+  }
+
+  .product-summary__cta {
+    max-width: 420px;
+  }
+
+  .product-summary__note {
+    font-size: var(--text-xs);
+    line-height: 1.5;
+    max-width: 52ch;
+  }
+
+  .detail-section {
+    max-width: 78ch;
+  }
+
+  .detail-section > h2 {
+    margin-bottom: 14px;
+  }
+
+  .detail-section:has(.grid--2) {
+    max-width: none;
+  }
+
+  .detail-list {
+    padding-left: 1.2em;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    line-height: 1.6;
+  }
+
+  .fit-card {
+    padding: 18px 20px;
+  }
+
+  .fit-card__kicker {
+    margin-bottom: 10px;
+    color: var(--ink-2);
+  }
+
+  .fit-card__kicker--yes {
+    color: var(--ok);
+  }
+
+  .spec-table th[scope='row'] {
+    width: 38%;
+    font-weight: 600;
+    color: var(--ink-2);
+    background-color: var(--paper);
+  }
+</style>

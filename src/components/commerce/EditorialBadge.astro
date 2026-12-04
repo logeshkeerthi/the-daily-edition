@@ -1,0 +1,24 @@
+---
+import type { EditorialBadgeValue } from '../../lib/types';
+
+interface Props {
+  badge: EditorialBadgeValue;
+  sponsored?: boolean;
+}
+
+const { badge, sponsored = false } = Astro.props;
+
+/** Sponsored placements can never show an editorial badge. */
+const resolvedBadge = sponsored ? null : badge;
+
+const labels: Record<Exclude<EditorialBadgeValue, null>, string> = {
+  'editors-pick': "Editor's pick",
+  'price-drop': 'Price drop',
+};
+---
+
+{resolvedBadge && (
+  <span class:list={['badge', `badge--${resolvedBadge}`]}>
+    {labels[resolvedBadge]}
+  </span>
+)}

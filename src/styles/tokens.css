@@ -1,0 +1,131 @@
+/* ==========================================================================
+   The Daily Edition — Design Tokens (Light & Dark Themes)
+   Source of truth: DESIGN_BLUEPRINT.md §6 + Session 3C Theme Specification
+   ========================================================================== */
+
+:root {
+  color-scheme: light;
+
+  /* Core Light Palette (Default) */
+  --paper: #faf8f4;
+  --sand: #f1ede5;
+  --card: #ffffff;
+  --product-well-bg: #ffffff;
+  --ink: #1c1b18;
+  --ink-2: #5f5a50;
+  --rule: #e4ded3;
+
+  /* Primary Accent & Button Tokens */
+  --indigo: #2e3a87;
+  --indigo-hover: #232d6b;
+  --indigo-tint: #e8eaf6;
+  --btn-primary-bg: #2e3a87;
+  --btn-primary-hover: #232d6b;
+  --btn-primary-text: #ffffff;
+
+  /* Semantic & Highlight Accents */
+  --marigold: #f2b33d;
+  --marigold-ink: #1c1b18;
+  --deal: #c2410c;
+  --ok: #1e7a4f;
+  --muted-state: #8a857b;
+
+  /* Ink (Dark Editorial Band & Footer) Tokens */
+  --band-ink-bg: #1c1b18;
+  --ink-surface-text: #faf8f4;
+  --ink-surface-muted: #c7c2b8;
+  --ink-surface-rule: rgba(250, 248, 244, 0.16);
+
+  /* Typography */
+  --font-display: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Fluid Type Scale */
+  --text-display: clamp(2.25rem, 1.4rem + 3.6vw, 4rem);
+  --text-h2: clamp(1.6rem, 1.2rem + 1.6vw, 2.4rem);
+  --text-h3: clamp(1.125rem, 1.05rem + 0.35vw, 1.25rem);
+  --text-body: 1.0625rem;
+  --text-ui: 0.9375rem;
+  --text-sm: 0.875rem;
+  --text-xs: 0.8rem;
+  --text-kicker: 0.72rem;
+
+  /* Layout & Spacing */
+  --container-max: 1240px;
+  --reading-max: 680px;
+  --rail-width: 300px;
+
+  --gutter: 12px;
+  --container-pad: 16px;
+  --section-pad: 56px;
+  --card-gap: 12px;
+
+  --header-height: 56px;
+
+  /* Radii (Nothing rounder except pills) */
+  --radius-card: 6px;
+  --radius-btn: 6px;
+  --radius-well: 4px;
+  --radius-pill: 999px;
+
+  /* Subtle overlay shadow (menus/drawers only — never on regular cards) */
+  --shadow-overlay: 0 10px 28px rgba(28, 27, 24, 0.1);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-base: 200ms;
+}
+
+/* Hand-tuned Editorial Dark Theme (Warm Charcoal, Accessible Contrast) */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --paper: #161513;
+  --sand: #1f1e1b;
+  --card: #24221f;
+  --product-well-bg: #f6f3ed;
+  --ink: #f4f0e8;
+  --ink-2: #b8b2a6;
+  --rule: #34312c;
+
+  --indigo: #8fa0ff;
+  --indigo-hover: #aebbff;
+  --indigo-tint: rgba(143, 160, 255, 0.14);
+  --btn-primary-bg: #4654b8;
+  --btn-primary-hover: #5867cf;
+  --btn-primary-text: #ffffff;
+
+  --marigold: #f4be52;
+  --marigold-ink: #1c1b18;
+  --deal: #fb8c5b;
+  --ok: #5bd695;
+  --muted-state: #948e84;
+
+  --band-ink-bg: #0f0e0d;
+  --ink-surface-text: #f4f0e8;
+  --ink-surface-muted: #b8b2a6;
+  --ink-surface-rule: rgba(244, 240, 232, 0.14);
+
+  --shadow-overlay: 0 12px 32px rgba(0, 0, 0, 0.48);
+}
+
+@media (min-width: 700px) {
+  :root {
+    --gutter: 20px;
+    --container-pad: 28px;
+    --section-pad: 72px;
+    --card-gap: 20px;
+    --header-height: 60px;
+  }
+}
+
+@media (min-width: 1100px) {
+  :root {
+    --gutter: 24px;
+    --container-pad: 32px;
+    --section-pad: 96px;
+    --card-gap: 24px;
+    --header-height: 64px;
+  }
+}

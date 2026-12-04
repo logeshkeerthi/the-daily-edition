@@ -1,0 +1,187 @@
+/* ==========================================================================
+   Layout System — Containers, Alternating Bands, Grids & Page Shells
+   Desktop >= 1100px | Tablet 700-1099px | Mobile < 700px
+   ========================================================================== */
+
+.container {
+  width: 100%;
+  max-width: calc(var(--container-max) + (var(--container-pad) * 2));
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+.reading-container {
+  width: 100%;
+  max-width: calc(var(--reading-max) + (var(--container-pad) * 2));
+  margin-inline: auto;
+  padding-inline: var(--container-pad);
+}
+
+/* Alternating Editorial Bands */
+.band {
+  padding-block: var(--section-pad);
+}
+
+.band--compact {
+  padding-block: clamp(28px, 3vw, 44px);
+}
+
+.band--paper {
+  background-color: var(--paper);
+  color: var(--ink);
+}
+
+.band--sand {
+  background-color: var(--sand);
+  color: var(--ink);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.band--ink {
+  background-color: var(--band-ink-bg);
+  color: var(--ink-surface-text);
+  border-top: 1px solid var(--ink-surface-rule);
+}
+
+/* Section Headers */
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-bottom: clamp(20px, 2.5vw, 32px);
+}
+
+/* Responsive Card Grids */
+.grid {
+  display: grid;
+  gap: var(--card-gap);
+}
+
+/* Product Grid: 2 cols mobile -> 3 cols tablet -> 4 cols desktop */
+.grid--products {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 700px) {
+  .grid--products {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .grid--products {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* 3-Column Editorial / Category Grid */
+.grid--3 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 700px) {
+  .grid--3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1100px) {
+  .grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* 2-Column Split Grid */
+.grid--2 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 700px) {
+  .grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* 7/5 Editorial Split (Hero & Guides Bento) */
+.split-7-5 {
+  display: grid;
+  gap: clamp(24px, 3vw, 40px);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 1100px) {
+  .split-7-5 {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+}
+
+/* Product Detail Top Split */
+.product-hero-grid {
+  display: grid;
+  gap: clamp(24px, 3vw, 48px);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+@media (min-width: 900px) {
+  .product-hero-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+}
+
+/* Article Shell: 680px Reading Column + 300px Sticky Rail on Desktop */
+.article-shell {
+  display: grid;
+  gap: clamp(28px, 4vw, 56px);
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+
+.article-shell__main {
+  min-width: 0;
+  max-width: var(--reading-max);
+}
+
+.article-shell__rail {
+  min-width: 0;
+}
+
+@media (min-width: 1100px) {
+  .article-shell {
+    grid-template-columns: minmax(0, var(--reading-max)) minmax(260px, var(--rail-width));
+    justify-content: space-between;
+  }
+
+  .article-shell__rail {
+    position: sticky;
+    top: calc(var(--header-height) + 24px);
+  }
+}
+
+/* Hairline Rule Divider */
+.hairline {
+  border: 0;
+  border-top: 1px solid var(--rule);
+  margin-block: 24px;
+}
+
+.band--ink .hairline {
+  border-top-color: var(--ink-surface-rule);
+}
+
+/* Stack spacing helpers */
+.stack-sm > * + * {
+  margin-top: 8px;
+}
+
+.stack-md > * + * {
+  margin-top: 16px;
+}
+
+.stack-lg > * + * {
+  margin-top: 28px;
+}

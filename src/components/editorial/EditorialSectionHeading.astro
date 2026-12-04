@@ -1,0 +1,54 @@
+---
+interface Props {
+  title: string;
+  kicker?: string;
+  linkLabel?: string;
+  linkHref?: string;
+  headingId?: string;
+  dot?: boolean;
+}
+
+const {
+  title,
+  kicker,
+  linkLabel,
+  linkHref,
+  headingId,
+  dot = true,
+} = Astro.props;
+---
+
+<div class="editorial-heading">
+  <div class="editorial-heading__left">
+    {kicker && <p class="kicker">{kicker}</p>}
+    <h2 id={headingId} class:list={[{ 'heading-dot': dot }]}>{title}</h2>
+  </div>
+
+  {linkLabel && linkHref && (
+    <a href={linkHref} class="text-link editorial-heading__action">
+      {linkLabel} &rarr;
+    </a>
+  )}
+</div>
+
+<style>
+  .editorial-heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px 24px;
+    margin-bottom: clamp(20px, 2.5vw, 32px);
+  }
+
+  .editorial-heading__left {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .editorial-heading__action {
+    font-size: var(--text-sm);
+    white-space: nowrap;
+  }
+</style>

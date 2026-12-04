@@ -1,0 +1,31 @@
+# Private Admin API Cloudflare Worker — The Daily Edition
+# See admin-api/SETUP.md for full deployment, Cloudflare Access, and GitHub App setup.
+
+name = "daily-edition-admin-api"
+main = "src/index.ts"
+compatibility_date = "2025-04-01"
+
+# SECURITY: Disable public *.workers.dev and preview URLs in production.
+# Expose this Worker ONLY via a dedicated custom route protected by Cloudflare Access
+# (for example: https://admin-api.yourdomain.in/*).
+workers_dev = false
+preview_urls = false
+
+[vars]
+# Non-secret configuration — override with your real values before deploying.
+API_VERSION = "0.1.0"
+GITHUB_REPO_OWNER = ""
+GITHUB_REPO_NAME = ""
+GITHUB_BRANCH = "main"
+# Exact allowed admin frontend origin (no trailing slash, never "*").
+ADMIN_ORIGIN = ""
+# Cloudflare Access team domain, e.g. "https://your-team.cloudflareaccess.com"
+ACCESS_TEAM_DOMAIN = ""
+# Cloudflare Access Application Audience (AUD) tag
+ACCESS_AUD = ""
+
+# Secrets MUST be configured via `wrangler secret put <NAME>` (never in this file):
+#   ADMIN_EMAIL_ALLOWLIST   Comma-separated owner email addresses
+#   GITHUB_APP_ID           Numeric GitHub App ID
+#   GITHUB_INSTALLATION_ID  Numeric GitHub App installation ID for the single repo
+#   GITHUB_APP_PRIVATE_KEY  GitHub App PEM private key (PKCS#1 or PKCS#8)

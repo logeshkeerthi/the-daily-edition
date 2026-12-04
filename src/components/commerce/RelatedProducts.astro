@@ -1,0 +1,46 @@
+---
+import type { EnrichedProduct } from '../../lib/types';
+import StandardProductCard from './StandardProductCard.astro';
+import CompactProductRow from './CompactProductRow.astro';
+
+interface Props {
+  products: EnrichedProduct[];
+  heading?: string;
+  variant?: 'grid' | 'rows';
+}
+
+const {
+  products,
+  heading = 'Related active deals',
+  variant = 'grid',
+} = Astro.props;
+---
+
+{products.length > 0 && (
+  <section class="related-products" aria-labelledby="related-products-heading">
+    <div class="section-header">
+      <h2 id="related-products-heading" class="heading-dot">{heading}</h2>
+      <a href="/deals/" class="text-link">Browse all deals &rarr;</a>
+    </div>
+
+    {variant === 'grid' ? (
+      <div class="grid grid--products">
+        {products.map((item) => (
+          <StandardProductCard product={item} />
+        ))}
+      </div>
+    ) : (
+      <div class="related-products__rows">
+        {products.map((item) => (
+          <CompactProductRow product={item} />
+        ))}
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  .related-products__rows {
+    border-top: 1px solid var(--rule);
+  }
+</style>

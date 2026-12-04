@@ -1,0 +1,148 @@
+---
+import ListingLayout from '../../../layouts/ListingLayout.astro';
+import Breadcrumbs from '../../../components/layout/Breadcrumbs.astro';
+import StandardProductCard from '../../../components/commerce/StandardProductCard.astro';
+import ListingControls from '../../../components/commerce/ListingControls.astro';
+import Pagination from '../../../components/layout/Pagination.astro';
+import EmptyState from '../../../components/common/EmptyState.astro';
+import AdSlot from '../../../components/monetization/AdSlot.astro';
+
+import { siteConfig } from '../../../config/site.mjs';
+import { getStores, sortProducts } from '../../../lib/catalog';
+import { getPublicCatalogView } from '../../../lib/catalog-view';
+import { formatCalendarDate } from '../../../lib/format';
+import type { Store } from '../../../lib/types';
+
+export function getStaticPaths() {
+  return getStores().map((store) => ({
+    params: { slug: store.slug },
+    props: { store },
+  }));
+}
+
+interface Props {
+  store: Store;
+}
+
+const { store } = Astro.props;
+const catalog = getPublicCatalogView();
+
+const allDeals = sortProducts(catalog.getProductsByStore(store.slug), 'checked-desc');
+const pageSize = siteConfig.pageSize;
+const totalPages = Math.max(1, Math.ceil(allDeals.length / pageSize));
+const pageDeals = allDeals.slice(0, pageSize);
+
+const allStores = getStores();
+const storeCounts = catalog.getStoreDealCounts();
+const reviewedDate = formatCalendarDate(store.notesReviewedAt);
+---
+
+<ListingLayout
+  title={`${store.name} Deals`}
+  description={`Curated ${store.name} deals and practical buying notes for Indian shoppers on ${siteConfig.brandName}.`}
+  heading={`${store.name} Deals`}
+  kicker="Retailer"
+  intro={store.description}
+  metaLine={`${allDeals.length} active ${allDeals.length === 1 ? 'deal' : 'deals'}${totalPages > 1 ? ` · Page 1 of ${totalPages}` : ''}`}
+  canonicalPath={`/store/${store.slug}/`}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Stores', href: '/store/' },
+      { label: store.name },
+    ]}
+  />
+
+  <div slot="before-grid" class="store-top stack-md">
+    <div class="surface-card store-buying-box stack-sm">
+      <div class="store-buying-box__head">
+        <span class="kicker">How buying from {store.name} works</span>
+        {reviewedDate && (
+          <span class="text-muted store-buying-box__date">Notes reviewed {reviewedDate}</span>
+        )}
+      </div>
+      <p class="store-buying-box__body">{store.buyingNotes}</p>
+    </div>
+
+    <div class="store-pills-bar" aria-label="Switch store">
+      {allStores.map((item) => (
+        <a
+          href={`/store/${item.slug}/`}
+          class:list={['pill', { 'pill--active': item.slug === store.slug }]}
+          aria-current={item.slug === store.slug ? 'page' : undefined}
+        >
+          <span>{item.name}</span>
+          <span class="pill__count">{storeCounts[item.slug] ?? 0}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+
+  <ListingControls
+    slot="filters"
+    gridId={`store-${store.slug}-grid`}
+    totalCount={allDeals.length}
+    pageStart={pageDeals.length > 0 ? 1 : 0}
+    pageEnd={pageDeals.length}
+    isMultiPage={totalPages > 1}
+  />
+
+  {pageDeals.length > 0 ? (
+    <div id={`store-${store.slug}-grid`} class="grid grid--products">
+      {pageDeals.map((product) => (
+        <StandardProductCard product={product} />
+      ))}
+    </div>
+  ) : (
+    <EmptyState
+      kicker={store.name}
+      heading={`No active ${store.name} deals published right now.`}
+      message={`Deals from ${store.name} appear here once an editor manually verifies the current price on the store page.`}
+      actions={[
+        { label: 'Browse all deals', href: '/deals/', primary: true },
+        { label: 'All stores', href: '/store/' },
+      ]}
+    />
+  )}
+
+  <AdSlot placement="in-grid" />
+
+  <Pagination
+    slot="pagination"
+    currentPage={1}
+    totalPages={totalPages}
+    basePath={`/store/${store.slug}`}
+  />
+</ListingLayout>
+
+<style>
+  .store-buying-box {
+    padding: 16px 20px;
+  }
+
+  .store-buying-box__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .store-buying-box__date {
+    font-size: var(--text-xs);
+  }
+
+  .store-buying-box__body {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    line-height: 1.6;
+  }
+
+  .store-pills-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+</style>

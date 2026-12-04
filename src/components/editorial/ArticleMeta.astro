@@ -1,0 +1,45 @@
+---
+import { formatCalendarDate } from '../../lib/format';
+
+interface Props {
+  author: string;
+  reviewer?: string;
+  updatedAt: string;
+  readTime?: string;
+}
+
+const { author, reviewer, updatedAt, readTime } = Astro.props;
+const formattedDate = formatCalendarDate(updatedAt);
+---
+
+<div class="article-meta">
+  <span>By <strong>{author}</strong></span>
+  {reviewer && <span>Reviewed by <strong>{reviewer}</strong></span>}
+  {formattedDate && (
+    <span>
+      Updated <time datetime={updatedAt}>{formattedDate}</time>
+    </span>
+  )}
+  {readTime && <span>{readTime}</span>}
+  <a href="/about/#how-we-work" class="article-meta__method">How we pick &rarr;</a>
+</div>
+
+<style>
+  .article-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 14px;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+
+  .article-meta strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .article-meta__method {
+    font-weight: 500;
+  }
+</style>

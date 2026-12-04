@@ -1,0 +1,56 @@
+---
+interface Props {
+  currentPage: number;
+  totalPages: number;
+  basePath: string;
+}
+
+const { currentPage, totalPages, basePath } = Astro.props;
+
+const cleanBase = basePath.endsWith('/') ? basePath.slice(0, -1) : basePath;
+const pageUrl = (page: number) =>
+  page <= 1 ? `${cleanBase}/` : `${cleanBase}/page/${page}/`;
+
+const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
+---
+
+{totalPages > 1 && (
+  <nav class="pagination" aria-label="Pagination">
+    {currentPage > 1 ? (
+      <a href={pageUrl(currentPage - 1)} class="pagination__link" rel="prev">
+        &lsaquo; Previous
+      </a>
+    ) : (
+      <span class="pagination__link pagination__link--disabled" aria-disabled="true">
+        &lsaquo; Previous
+      </span>
+    )}
+
+    {pages.map((num) => (
+      <a
+        href={pageUrl(num)}
+        class="pagination__link"
+        aria-current={num === currentPage ? 'page' : undefined}
+      >
+        {num}
+      </a>
+    ))}
+
+    {currentPage < totalPages ? (
+      <a href={pageUrl(currentPage + 1)} class="pagination__link" rel="next">
+        Next &rsaquo;
+      </a>
+    ) : (
+      <span class="pagination__link pagination__link--disabled" aria-disabled="true">
+        Next &rsaquo;
+      </span>
+    )}
+  </nav>
+)}
+
+<style>
+  .pagination__link--disabled {
+    opacity: 0.45;
+    pointer-events: none;
+  }
+</style>

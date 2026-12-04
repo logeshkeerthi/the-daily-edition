@@ -1,0 +1,70 @@
+---
+import BaseLayout from './BaseLayout.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  heading: string;
+  kicker?: string;
+  updatedAt?: string;
+  canonicalPath?: string;
+  noindex?: boolean;
+}
+
+const {
+  title,
+  description,
+  heading,
+  kicker,
+  updatedAt,
+  canonicalPath,
+  noindex = false,
+} = Astro.props;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={canonicalPath}
+  noindex={noindex}
+>
+  <slot name="head" slot="head" />
+
+  <article class="band band--paper static-page">
+    <div class="reading-container">
+      <slot name="breadcrumbs" />
+
+      <header class="static-page__header stack-sm">
+        {kicker && <p class="kicker">{kicker}</p>}
+        <h1 class="heading-dot">{heading}</h1>
+        {updatedAt && <p class="static-page__updated text-muted">Last updated: {updatedAt}</p>}
+      </header>
+
+      {Astro.slots.has('toc') && (
+        <div class="static-page__toc">
+          <slot name="toc" />
+        </div>
+      )}
+
+      <div class="prose static-page__body">
+        <slot />
+      </div>
+    </div>
+  </article>
+</BaseLayout>
+
+<style>
+  .static-page__header {
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 28px;
+  }
+
+  .static-page__updated {
+    font-size: var(--text-sm);
+  }
+
+  .static-page__toc {
+    margin-bottom: 28px;
+  }
+</style>

@@ -1,0 +1,128 @@
+---
+import { formatCalendarDate } from '../../lib/format';
+import type { EditorialStoryCardData } from '../../lib/types';
+
+interface Props {
+  guide: EditorialStoryCardData;
+  variant?: 'card' | 'row';
+  darkSurface?: boolean;
+}
+
+const { guide, variant = 'card', darkSurface = false } = Astro.props;
+const updated = formatCalendarDate(guide.updatedAt);
+---
+
+<article
+  class:list={[
+    'guide-item',
+    `guide-item--${variant}`,
+    { 'surface-card': variant === 'card' && !darkSurface, 'guide-item--dark': darkSurface },
+  ]}
+>
+  <p class="kicker">{guide.kicker || 'Guide'}</p>
+
+  <h3 class="guide-item__title">
+    <a href={guide.href}>{guide.title}</a>
+  </h3>
+
+  {variant === 'card' && (
+    <p class="guide-item__deck">{guide.deck}</p>
+  )}
+
+  <p class="guide-item__meta">
+    {guide.author && <span>By {guide.author}</span>}
+    {guide.readTime && <span>{guide.readTime}</span>}
+    {updated && <span>Updated {updated}</span>}
+  </p>
+</article>
+
+<style>
+  .guide-item {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .guide-item--card {
+    padding: 20px;
+    height: 100%;
+    transition: border-color var(--dur-base) var(--ease-out);
+  }
+
+  .guide-item--card.guide-item--dark {
+    border: 1px solid var(--ink-surface-rule);
+    border-radius: var(--radius-card);
+    background-color: rgba(250, 248, 244, 0.04);
+  }
+
+  @media (hover: hover) {
+    .guide-item--card:hover {
+      border-color: var(--ink);
+    }
+
+    .guide-item--card.guide-item--dark:hover {
+      border-color: var(--marigold);
+    }
+  }
+
+  .guide-item--row {
+    padding-block: 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .guide-item--row.guide-item--dark {
+    border-bottom-color: var(--ink-surface-rule);
+  }
+
+  .guide-item__title {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.35rem);
+    font-weight: 600;
+    line-height: 1.22;
+  }
+
+  .guide-item__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .guide-item__title a:hover {
+    color: var(--indigo);
+    text-decoration: underline;
+  }
+
+  .guide-item--dark .guide-item__title a:hover {
+    color: var(--marigold);
+  }
+
+  .guide-item__deck {
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+    line-height: 1.55;
+  }
+
+  .guide-item--dark .guide-item__deck {
+    color: var(--ink-surface-muted);
+  }
+
+  .guide-item__meta {
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    font-size: var(--text-xs);
+    color: var(--ink-2);
+  }
+
+  .guide-item--row .guide-item__meta {
+    padding-top: 2px;
+    border-top: 0;
+  }
+
+  .guide-item--dark .guide-item__meta {
+    border-top-color: var(--ink-surface-rule);
+    color: var(--ink-surface-muted);
+  }
+</style>

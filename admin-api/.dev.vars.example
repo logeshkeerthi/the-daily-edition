@@ -1,0 +1,13 @@
+# Copy to `.dev.vars` for local `wrangler dev` testing ONLY.
+# NEVER commit `.dev.vars` or paste real secrets into version control.
+
+GITHUB_REPO_OWNER=
+GITHUB_REPO_NAME=
+GITHUB_BRANCH=main
+ADMIN_ORIGIN=
+ACCESS_TEAM_DOMAIN=
+ACCESS_AUD=
+ADMIN_EMAIL_ALLOWLIST=
+GITHUB_APP_ID=
+GITHUB_INSTALLATION_ID=
+GITHUB_APP_PRIVATE_KEY=

@@ -1,0 +1,93 @@
+---
+import { formatCalendarDate, formatInr } from '../../lib/format';
+import { isDemoCatalogueActive } from '../../lib/catalog-view';
+import type { EnrichedProduct } from '../../lib/types';
+
+interface Props {
+  product: EnrichedProduct;
+}
+
+const { product } = Astro.props;
+
+const formattedPrice = formatInr(product.price);
+const formattedMrp =
+  product.savings && product.originalPrice ? formatInr(product.originalPrice) : null;
+const checkedDate = formatCalendarDate(product.priceCheckedAt);
+const expiredDate = product.expiredAt ? formatCalendarDate(product.expiredAt) : null;
+const isDemo = isDemoCatalogueActive();
+---
+
+<section class="deal-snapshot" aria-labelledby="deal-snapshot-heading">
+  <h2 id="deal-snapshot-heading" class="kicker deal-snapshot__heading">Deal snapshot</h2>
+  <div class="table-wrap">
+    <table class="editorial-table">
+      <tbody>
+        <tr>
+          <th scope="row">{isDemo ? 'Sample price' : 'Noted price'}</th>
+          <td class="price-numerals"><strong>{formattedPrice}</strong></td>
+        </tr>
+        {formattedMrp && (
+          <tr>
+            <th scope="row">{isDemo ? 'Sample MRP' : 'Listed MRP'}</th>
+            <td class="price-numerals">{formattedMrp}</td>
+          </tr>
+        )}
+        {product.savings && (
+          <tr>
+            <th scope="row">Calculated saving</th>
+            <td class="price-numerals deal-snapshot__saving">
+              &minus;{product.savings.percent}% ({formatInr(product.savings.amount)})
+            </td>
+          </tr>
+        )}
+        <tr>
+          <th scope="row">Retailer</th>
+          <td><a href={`/store/${product.store}/`}>{product.storeName}</a></td>
+        </tr>
+        <tr>
+          <th scope="row">{isDemo ? 'Sample date' : 'Price checked'}</th>
+          <td class="price-numerals">
+            {checkedDate}
+            {!isDemo && product.isStale && (
+              <span class="text-muted"> (verify current price on store)</span>
+            )}
+          </td>
+        </tr>
+        <tr>
+          <th scope="row">Deal status</th>
+          <td>
+            {isDemo
+              ? product.expired
+                ? `Illustrative sample (ended${expiredDate ? ` ${expiredDate}` : ''})`
+                : product.sponsored
+                  ? `Illustrative sample (Sponsored — ${product.sponsorName})`
+                  : 'Illustrative sample (not verified as a live offer)'
+              : product.expired
+                ? `Ended${expiredDate ? ` on ${expiredDate}` : ''}`
+                : product.sponsored
+                  ? `Active (Sponsored — ${product.sponsorName})`
+                  : 'Active when last checked'}
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<style>
+  .deal-snapshot__heading {
+    margin-bottom: 10px;
+  }
+
+  .deal-snapshot__saving {
+    color: var(--deal);
+    font-weight: 600;
+  }
+
+  .editorial-table th[scope='row'] {
+    width: 38%;
+    font-weight: 600;
+    color: var(--ink-2);
+    background-color: var(--paper);
+  }
+</style>

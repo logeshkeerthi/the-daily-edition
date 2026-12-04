@@ -1,0 +1,29 @@
+---
+interface Props {
+  sponsored: boolean;
+  sponsorName?: string;
+  variant?: 'tag' | 'banner';
+}
+
+const { sponsored, sponsorName = '', variant = 'tag' } = Astro.props;
+---
+
+{sponsored && variant === 'tag' && (
+  <span class="badge badge--sponsored" aria-label={sponsorName ? `Sponsored by ${sponsorName}` : 'Sponsored placement'}>
+    Sponsored
+  </span>
+)}
+
+{sponsored && variant === 'banner' && (
+  <p class="disclosure-bar sponsored-banner">
+    <strong>Sponsored:</strong> Paid partnership{sponsorName ? ` with ${sponsorName}` : ''}.
+    Sponsored listings are separate from editorial picks.
+  </p>
+)}
+
+<style>
+  .sponsored-banner {
+    border-color: var(--ink-2);
+    color: var(--ink);
+  }
+</style>

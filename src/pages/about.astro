@@ -1,0 +1,87 @@
+---
+import StaticLayout from '../layouts/StaticLayout.astro';
+import Breadcrumbs from '../components/layout/Breadcrumbs.astro';
+import { siteConfig } from '../config/site.mjs';
+---
+
+<StaticLayout
+  title="About & How We Work"
+  description={`How ${siteConfig.brandName} checks prices, selects products, handles affiliate links, and separates editorial picks from sponsored listings.`}
+  heading={`About ${siteConfig.brandName}`}
+  kicker="Editorial publication"
+  canonicalPath="/about/"
+  noindex={false}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'About' },
+    ]}
+  />
+
+  <p>
+    <strong>{siteConfig.brandName}</strong> is an independent Indian deals and shopping discovery
+    publication. We focus on practical, everyday purchases—from audio gear and desk accessories to
+    kitchen appliances—and present them in a calm, readable format without countdown timers or
+    spec-sheet hype.
+  </p>
+
+  <h2 id="how-we-work">How we check deals and prices</h2>
+  <p>
+    We do not scrape retailer sites automatically or display unverified “up to 80% off” claims.
+    Every listing in our catalogue is reviewed manually before publication:
+  </p>
+  <ul>
+    <li>
+      <strong>Visible verification dates:</strong> Every product shows the exact date an editor
+      checked its listed price on the retailer’s page.
+    </li>
+    <li>
+      <strong>Safe discount math:</strong> Percentage savings appear only when a valid higher MRP
+      is recorded alongside the current price. When an MRP is unavailable or does not represent a
+      genuine reduction, no discount badge is shown.
+    </li>
+    <li>
+      <strong>Live retailer prices always win:</strong> Indian e-commerce prices, bank offers, and
+      stock availability can change at any time. Always confirm the final price and seller on the
+      retailer’s checkout page before purchasing.
+    </li>
+  </ul>
+
+  <h2>How we choose products and write guides</h2>
+  <p>
+    Our buying guides and product comparisons are written for Indian homes, voltage standards,
+    retailer ecosystems, and warranty realities. We prioritise everyday usability, build quality,
+    service-centre reach, and realistic street-price context over marketing claims.
+  </p>
+  <p>
+    When we do not have a confirmed specification for a product, we omit it or state that it is not
+    listed rather than guessing.
+  </p>
+
+  <h2>Affiliate links and editorial independence</h2>
+  <p>
+    {siteConfig.affiliateDisclosureShort} Outbound retailer links are marked with
+    <code>rel="nofollow sponsored noopener"</code>.
+  </p>
+  <p>
+    Affiliate commissions never influence which products we feature, how we rank picks in buying
+    guides, or what verdicts we reach in comparisons. Read our full{' '}
+    <a href="/affiliate-disclosure/">Affiliate Disclosure</a> for more detail.
+  </p>
+
+  <h2>Sponsored placements</h2>
+  <p>
+    If a listing is ever sponsored by a brand or retailer, it is clearly labelled as{' '}
+    <strong>Sponsored</strong> and is automatically excluded from our independent{' '}
+    <em>Editor&rsquo;s Selection</em> shelves and editorial award badges.
+  </p>
+
+  <h2>Corrections and updates</h2>
+  <p>
+    If you notice an outdated price, an expired offer, or a factual error in a product record or
+    buying guide, please visit our <a href="/contact/">Contact page</a> to see how to reach the
+    editorial desk.
+  </p>
+</StaticLayout>

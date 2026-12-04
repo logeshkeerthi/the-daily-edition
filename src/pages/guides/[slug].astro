@@ -1,0 +1,162 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import Breadcrumbs from '../../components/layout/Breadcrumbs.astro';
+import JsonLd from '../../components/common/JsonLd.astro';
+import ArticleMeta from '../../components/editorial/ArticleMeta.astro';
+import TableOfContents from '../../components/editorial/TableOfContents.astro';
+import QuickPickBox from '../../components/editorial/QuickPickBox.astro';
+import ArticleProductRecommendation from '../../components/editorial/ArticleProductRecommendation.astro';
+import FaqAccordion from '../../components/editorial/FaqAccordion.astro';
+import BuyingGuideCard from '../../components/editorial/BuyingGuideCard.astro';
+import AdSlot from '../../components/monetization/AdSlot.astro';
+
+import { siteConfig } from '../../config/site.mjs';
+import { getCategoryBySlug } from '../../lib/catalog';
+import {
+  estimateReadTime,
+  getPublishedGuides,
+  resolveGuideProducts,
+  toGuideCard,
+} from '../../lib/editorial';
+import { articleJsonLd } from '../../lib/seo';
+import { isDemoCatalogueActive } from '../../lib/catalog-view';
+
+export async function getStaticPaths() {
+  const guides = await getPublishedGuides();
+  return guides.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content, headings } = await render(entry);
+const { picks, quickPicks } = resolveGuideProducts(entry);
+
+const category = getCategoryBySlug(d.category);
+const allGuides = await getPublishedGuides();
+const relatedGuides = allGuides.filter((g) => g.id !== entry.id && d.relatedGuides.includes(g.id));
+const isPreviewSample = isDemoCatalogueActive() && (d.sampleData || d.status !== 'published');
+
+const tocHeadings = [
+  ...headings.filter((h) => h.depth <= 3),
+  ...(picks.length > 0 ? [{ depth: 2, slug: 'our-picks', text: 'Our picks' }] : []),
+  ...(d.faqs.length > 0 ? [{ depth: 2, slug: 'faq-heading', text: 'Frequently asked questions' }] : []),
+];
+
+const author = d.author ?? `${siteConfig.brandName} editorial desk`;
+---
+
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  heading={d.title}
+  kicker="Buying guide"
+  deck={d.deck}
+  canonicalPath={`/guides/${entry.id}/`}
+  noindex={isPreviewSample}
+  showDisclosure={picks.length > 0}
+>
+  <JsonLd
+    slot="head"
+    data={articleJsonLd({
+      headline: d.title,
+      description: d.description,
+      path: `/guides/${entry.id}/`,
+      datePublished: d.publishedAt,
+      dateModified: d.updatedAt,
+      author: d.author,
+    })}
+  />
+
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Guides', href: '/guides/' },
+      { label: d.title },
+    ]}
+  />
+
+  <ArticleMeta
+    slot="meta"
+    author={author}
+    reviewer={d.reviewer}
+    updatedAt={d.updatedAt}
+    readTime={estimateReadTime(entry.body)}
+  />
+
+  {quickPicks.length > 0 && <QuickPickBox slot="quick-picks" picks={quickPicks} />}
+
+  <TableOfContents slot="mobile-toc" headings={tocHeadings} variant="mobile" />
+
+  {isPreviewSample && (
+    <p class="disclosure-bar" role="note">
+      <strong>Sample content.</strong> Development preview only; this guide is excluded from production builds.
+    </p>
+  )}
+
+  <Content />
+
+  {picks.length > 0 && (
+    <section id="our-picks">
+      <h2>Our picks</h2>
+      {picks.map((p) => (
+        <Fragment>
+          <ArticleProductRecommendation
+            product={p.product}
+            rankLabel={p.rankLabel}
+            sectionId={`pick-${p.product.slug}`}
+            rationale={p.rationale}
+          />
+          {p.bestFor && (
+            <p class="pick-suits">
+              <strong>Best for:</strong> {p.bestFor}
+            </p>
+          )}
+        </Fragment>
+      ))}
+    </section>
+  )}
+
+  <FaqAccordion items={d.faqs} />
+
+  <Fragment slot="rail">
+    <TableOfContents headings={tocHeadings} variant="rail" />
+    <AdSlot placement="rail" />
+  </Fragment>
+
+  {(relatedGuides.length > 0 || category) && (
+    <div slot="after-article" class="guide-related stack-md">
+      {relatedGuides.length > 0 && (
+        <div>
+          <h2 class="heading-dot">Related guides</h2>
+          <div class="grid grid--3">
+            {relatedGuides.map((g) => (
+              <BuyingGuideCard guide={toGuideCard(g)} variant="card" />
+            ))}
+          </div>
+        </div>
+      )}
+      {category && (
+        <p>
+          <a href={`/category/${category.slug}/`} class="text-link">
+            Browse {category.name} deals &rarr;
+          </a>
+        </p>
+      )}
+    </div>
+  )}
+</ArticleLayout>
+
+<style>
+  .pick-suits {
+    margin-top: -8px;
+    margin-bottom: 24px;
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+
+  .guide-related h2 {
+    margin-bottom: 16px;
+  }
+</style>

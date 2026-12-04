@@ -1,0 +1,221 @@
+---
+import { render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import Breadcrumbs from '../../components/layout/Breadcrumbs.astro';
+import JsonLd from '../../components/common/JsonLd.astro';
+import ArticleMeta from '../../components/editorial/ArticleMeta.astro';
+import TableOfContents from '../../components/editorial/TableOfContents.astro';
+import ComparisonTable from '../../components/editorial/ComparisonTable.astro';
+import FaqAccordion from '../../components/editorial/FaqAccordion.astro';
+import BuyingGuideCard from '../../components/editorial/BuyingGuideCard.astro';
+import InlineRecommendationCard from '../../components/commerce/InlineRecommendationCard.astro';
+import ProductCTA from '../../components/commerce/ProductCTA.astro';
+import AdSlot from '../../components/monetization/AdSlot.astro';
+
+import { siteConfig } from '../../config/site.mjs';
+import {
+  buildComparisonRows,
+  estimateReadTime,
+  getPublishedGuides,
+  getResolvedComparisons,
+  toGuideCard,
+} from '../../lib/editorial';
+import { articleJsonLd } from '../../lib/seo';
+import { isDemoCatalogueActive } from '../../lib/catalog-view';
+
+export async function getStaticPaths() {
+  const comparisons = await getResolvedComparisons();
+  return comparisons.map((c) => ({ params: { slug: c.entry.id }, props: { comparison: c } }));
+}
+
+const { comparison } = Astro.props;
+const { entry, productA, productB } = comparison;
+const d = entry.data;
+const { Content } = await render(entry);
+
+const rows = buildComparisonRows(productA, productB);
+const guides = (await getPublishedGuides()).filter((g) => d.relatedGuides.includes(g.id));
+const isPreviewSample = isDemoCatalogueActive() && (d.sampleData || d.status !== 'published');
+const author = d.author ?? `${siteConfig.brandName} editorial desk`;
+
+const tocHeadings = [
+  { depth: 2, slug: 'quick-verdict', text: 'Quick verdict' },
+  { depth: 2, slug: 'at-a-glance', text: 'At a glance' },
+  { depth: 2, slug: 'important-differences', text: 'Important differences' },
+  { depth: 2, slug: 'best-for', text: 'Best for' },
+  { depth: 2, slug: 'product-breakdowns', text: 'Product breakdowns' },
+  { depth: 2, slug: 'final-recommendation', text: 'Final recommendation' },
+  ...(d.faqs.length > 0 ? [{ depth: 2, slug: 'faq-heading', text: 'Frequently asked questions' }] : []),
+];
+---
+
+<ArticleLayout
+  title={d.title}
+  description={d.description}
+  heading={d.title}
+  kicker="Comparison"
+  deck={d.deck}
+  canonicalPath={`/compare/${entry.id}/`}
+  noindex={isPreviewSample}
+>
+  <JsonLd
+    slot="head"
+    data={articleJsonLd({
+      headline: d.title,
+      description: d.description,
+      path: `/compare/${entry.id}/`,
+      datePublished: d.publishedAt,
+      dateModified: d.updatedAt,
+      author: d.author,
+    })}
+  />
+
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Compare', href: '/compare/' },
+      { label: d.title },
+    ]}
+  />
+
+  <ArticleMeta
+    slot="meta"
+    author={author}
+    reviewer={d.reviewer}
+    updatedAt={d.updatedAt}
+    readTime={estimateReadTime(entry.body)}
+  />
+
+  <TableOfContents slot="mobile-toc" headings={tocHeadings} variant="mobile" />
+
+  {isPreviewSample && (
+    <p class="disclosure-bar" role="note">
+      <strong>Sample content.</strong> Development preview only; this comparison is excluded from production builds.
+    </p>
+  )}
+
+  <section id="quick-verdict">
+    <h2>Quick verdict</h2>
+    <p class="verdict">{d.verdict}</p>
+  </section>
+
+  <section id="at-a-glance">
+    <h2>At a glance</h2>
+    <ComparisonTable
+      productAName={productA.title}
+      productBName={productB.title}
+      rows={rows}
+      caption={`${productA.title} compared with ${productB.title}`}
+    />
+    <p class="text-muted table-note">
+      Values come from our product records. &ldquo;Not listed&rdquo; means the record has no value for that
+      item. The check mark only marks the lower noted price.
+    </p>
+  </section>
+
+  <section id="important-differences">
+    <h2>Important differences</h2>
+    <Content />
+  </section>
+
+  <section id="best-for">
+    <h2>Best for</h2>
+    <div class="best-for-grid">
+      <div class="surface-card best-for-card">
+        <p class="kicker">Choose {productA.title} if&hellip;</p>
+        <p>{d.bestFor.a}</p>
+        <ProductCTA
+          href={productA.link}
+          storeName={productA.storeName}
+          productTitle={productA.title}
+          expired={productA.expired}
+          compact={true}
+        />
+      </div>
+      <div class="surface-card best-for-card">
+        <p class="kicker">Choose {productB.title} if&hellip;</p>
+        <p>{d.bestFor.b}</p>
+        <ProductCTA
+          href={productB.link}
+          storeName={productB.storeName}
+          productTitle={productB.title}
+          expired={productB.expired}
+          compact={true}
+        />
+      </div>
+    </div>
+  </section>
+
+  <section id="product-breakdowns">
+    <h2>Product breakdowns</h2>
+    <InlineRecommendationCard product={productA} rankLabel="Option A" />
+    <InlineRecommendationCard product={productB} rankLabel="Option B" />
+  </section>
+
+  <section id="final-recommendation">
+    <h2>Final recommendation</h2>
+    <p>{d.finalRecommendation}</p>
+  </section>
+
+  <FaqAccordion items={d.faqs} />
+
+  <Fragment slot="rail">
+    <TableOfContents headings={tocHeadings} variant="rail" />
+    <AdSlot placement="rail" />
+  </Fragment>
+
+  <div slot="after-article" class="stack-md">
+    <h2 class="heading-dot">Keep reading</h2>
+    <p class="related-links">
+      <a class="text-link" href={productA.url}>{productA.title} deal page &rarr;</a>
+      <a class="text-link" href={productB.url}>{productB.title} deal page &rarr;</a>
+    </p>
+    {guides.length > 0 && (
+      <div class="grid grid--3">
+        {guides.map((g) => (
+          <BuyingGuideCard guide={toGuideCard(g)} variant="card" />
+        ))}
+      </div>
+    )}
+  </div>
+</ArticleLayout>
+
+<style>
+  .verdict {
+    font-family: var(--font-display);
+    font-size: clamp(1.15rem, 1.05rem + 0.5vw, 1.4rem);
+    line-height: 1.4;
+  }
+
+  .table-note {
+    font-size: var(--text-xs);
+    margin-top: 10px;
+  }
+
+  .best-for-grid {
+    display: grid;
+    gap: var(--card-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 700px) {
+    .best-for-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .best-for-card {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .related-links {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+</style>

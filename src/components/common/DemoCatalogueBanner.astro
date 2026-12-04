@@ -1,0 +1,48 @@
+---
+import { siteConfig } from '../../config/site.mjs';
+import { isDemoCatalogueActive } from '../../lib/catalog-view';
+
+const showBanner = isDemoCatalogueActive();
+const disclosureText = siteConfig.publicDemoCatalogue.disclosureText;
+---
+
+{showBanner && (
+  <aside class="demo-banner" role="note" aria-label="Demonstration catalogue notice">
+    <div class="container demo-banner__inner">
+      <span class="demo-banner__dot" aria-hidden="true"></span>
+      <p class="demo-banner__text">{disclosureText}</p>
+    </div>
+  </aside>
+)}
+
+<style>
+  .demo-banner {
+    background-color: var(--sand);
+    color: var(--ink);
+    border-bottom: 1px solid var(--rule);
+    border-top: 2px solid var(--marigold);
+    font-size: var(--text-xs);
+    line-height: 1.45;
+  }
+
+  .demo-banner__inner {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    padding-block: 8px;
+  }
+
+  .demo-banner__dot {
+    flex: 0 0 auto;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background-color: var(--marigold);
+    transform: translateY(-1px);
+  }
+
+  .demo-banner__text {
+    margin: 0;
+    color: var(--ink-2);
+  }
+</style>

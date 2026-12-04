@@ -1,0 +1,603 @@
+---
+import { siteConfig } from '../../config/site.mjs';
+
+interface Props {
+  currentPath?: string;
+}
+
+const { currentPath = Astro.url.pathname } = Astro.props;
+
+const isActive = (href: string) => {
+  if (href === '/') return currentPath === '/';
+  return currentPath === href || currentPath.startsWith(href);
+};
+
+const isCategoryActive = currentPath.startsWith('/category/');
+const secondaryNavLinks = siteConfig.navLinks.slice(1).filter((item) => item.enabled !== false);
+const mobileMetaLinks = siteConfig.footerLegal.slice(0, 3).filter((item) => item.enabled !== false);
+const searchEnabled = siteConfig.features?.searchEnabled === true;
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a href="/" class="site-brand" aria-label={`${siteConfig.brandName} — Home`}>
+      <span class="site-brand__wordmark">{siteConfig.brandName}</span><span class="site-brand__dot" aria-hidden="true">.</span>
+    </a>
+
+    <nav class="desktop-nav" aria-label="Primary navigation">
+      <ul class="desktop-nav__list">
+        <li>
+          <a
+            href="/deals/"
+            class:list={['nav-link', { 'nav-link--active': isActive('/deals/') }]}
+            aria-current={isActive('/deals/') ? 'page' : undefined}
+          >
+            Deals
+          </a>
+        </li>
+
+        <li class="nav-dropdown-wrap">
+          <button
+            type="button"
+            class:list={['nav-link', 'nav-dropdown-btn', { 'nav-link--active': isCategoryActive }]}
+            aria-expanded="false"
+            aria-controls="categories-dropdown"
+            data-categories-toggle
+          >
+            <span>Categories</span>
+            <svg class="nav-chevron" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+
+          <div id="categories-dropdown" class="category-panel" hidden>
+            <p class="kicker category-panel__heading">Browse by category</p>
+            <ul class="category-panel__list">
+              {siteConfig.navCategories.map((cat) => (
+                <li>
+                  <a
+                    href={cat.href}
+                    class:list={['category-panel__link', { 'is-current': isActive(cat.href) }]}
+                    aria-current={isActive(cat.href) ? 'page' : undefined}
+                  >
+                    <span>{cat.label}</span>
+                    <span class="category-panel__arrow" aria-hidden="true">→</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <div class="category-panel__footer">
+              <a href="/deals/" class="text-link">View all active deals →</a>
+            </div>
+          </div>
+        </li>
+
+        {secondaryNavLinks.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              class:list={['nav-link', { 'nav-link--active': isActive(item.href) }]}
+              aria-current={isActive(item.href) ? 'page' : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="header-actions">
+      {/* Desktop inline search form (enabled once /search/ is built in Session 3D) */}
+      {searchEnabled && (
+        <form action="/search/" method="get" role="search" class="header-search">
+          <label for="header-search-input" class="sr-only">Search deals, products, and guides</label>
+          <svg class="header-search__icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+            <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+          <input
+            id="header-search-input"
+            type="search"
+            name="q"
+            class="header-search__input"
+            placeholder="Search deals, guides…"
+            autocomplete="off"
+          />
+        </form>
+      )}
+
+      {/* Mobile direct search link to /search/ (enabled in Session 3D) */}
+      {searchEnabled && (
+        <a
+          href="/search/"
+          class="icon-btn mobile-search-link"
+          aria-label="Search deals, products, and guides"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+            <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </a>
+      )}
+
+      <!-- Light / Dark theme toggle -->
+      <button
+        type="button"
+        class="icon-btn theme-toggle"
+        aria-label="Switch to dark theme"
+        aria-pressed="false"
+        title="Switch to dark theme"
+        data-theme-toggle
+      >
+        <svg class="theme-icon theme-icon--moon" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79Z" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <svg class="theme-icon theme-icon--sun" width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.9" />
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+        </svg>
+      </button>
+
+      <!-- Mobile menu button -->
+      <button
+        type="button"
+        class="icon-btn mobile-menu-btn"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        aria-label="Open navigation menu"
+        data-mobile-menu-toggle
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- Simple opaque mobile navigation drawer -->
+<div id="mobile-nav-drawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Site navigation" hidden>
+  <div class="mobile-drawer__header">
+    <span class="site-brand__wordmark">{siteConfig.brandName}<span class="site-brand__dot" aria-hidden="true">.</span></span>
+    <button
+      type="button"
+      class="icon-btn"
+      aria-label="Close navigation menu"
+      data-mobile-menu-close
+    >
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+      </svg>
+    </button>
+  </div>
+
+  <nav class="mobile-drawer__body" aria-label="Mobile navigation">
+    <ul class="mobile-drawer__list">
+      <li>
+        <a href="/deals/" class="mobile-drawer__link" aria-current={isActive('/deals/') ? 'page' : undefined}>Deals</a>
+      </li>
+      <li>
+        <details class="mobile-drawer__cats">
+          <summary class="mobile-drawer__link mobile-drawer__summary">
+            <span>Categories</span>
+            <svg class="nav-chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+              <path d="M4 6l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </summary>
+          <ul class="mobile-drawer__sublist">
+            {siteConfig.navCategories.map((cat) => (
+              <li>
+                <a href={cat.href} class="mobile-drawer__sublink" aria-current={isActive(cat.href) ? 'page' : undefined}>
+                  {cat.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </details>
+      </li>
+      {secondaryNavLinks.map((item) => (
+        <li>
+          <a href={item.href} class="mobile-drawer__link" aria-current={isActive(item.href) ? 'page' : undefined}>
+            {item.label}
+          </a>
+        </li>
+      ))}
+      {searchEnabled && (
+        <li>
+          <a href="/search/" class="mobile-drawer__link" aria-current={isActive('/search/') ? 'page' : undefined}>Search</a>
+        </li>
+      )}
+    </ul>
+
+    {mobileMetaLinks.length > 0 && (
+      <>
+        <hr class="hairline" />
+        <ul class="mobile-drawer__meta">
+          {mobileMetaLinks.map((item) => (
+            <li>
+              <a href={item.href}>{item.label}</a>
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+  </nav>
+</div>
+
+<script>
+  import '../../scripts/nav.js';
+  import '../../scripts/theme.js';
+</script>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background-color: var(--paper);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: var(--header-height);
+  }
+
+  .site-brand {
+    display: inline-flex;
+    align-items: baseline;
+    flex-shrink: 0;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .site-brand:hover {
+    color: var(--ink);
+  }
+
+  .site-brand__wordmark {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1;
+  }
+
+  .site-brand__dot {
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+    font-weight: 700;
+    color: var(--indigo);
+  }
+
+  /* Desktop Navigation */
+  .desktop-nav {
+    display: none;
+  }
+
+  .desktop-nav__list {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    list-style: none;
+  }
+
+  .nav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding-block: 8px;
+    background: none;
+    border: 0;
+    color: var(--ink);
+    font-size: var(--text-ui);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .nav-link:hover {
+    color: var(--indigo);
+    text-decoration: underline;
+    text-decoration-color: var(--indigo);
+    text-underline-offset: 4px;
+  }
+
+  .nav-dropdown-btn:hover {
+    text-decoration: none;
+  }
+
+  .nav-link--active::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background-color: var(--marigold);
+  }
+
+  .nav-chevron {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .nav-dropdown-btn[aria-expanded='true'] .nav-chevron,
+  .mobile-drawer__cats[open] .nav-chevron {
+    transform: rotate(180deg);
+  }
+
+  /* Single-Panel Opaque Categories Dropdown */
+  .nav-dropdown-wrap {
+    position: relative;
+  }
+
+  .category-panel {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 0;
+    width: 268px;
+    padding: 16px;
+    background-color: var(--paper);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-overlay);
+    z-index: 120;
+  }
+
+  .category-panel__heading {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .category-panel__list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .category-panel__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px;
+    border-radius: var(--radius-well);
+    color: var(--ink);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .category-panel__link:hover,
+  .category-panel__link.is-current {
+    background-color: var(--sand);
+    color: var(--indigo);
+  }
+
+  .category-panel__arrow {
+    color: var(--ink-2);
+    font-size: 0.85em;
+  }
+
+  .category-panel__footer {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--rule);
+    font-size: var(--text-sm);
+  }
+
+  /* Header Actions & Inline Search */
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .header-search {
+    display: none;
+    position: relative;
+    align-items: center;
+  }
+
+  .header-search__icon {
+    position: absolute;
+    left: 12px;
+    color: var(--ink-2);
+    pointer-events: none;
+  }
+
+  .header-search__input {
+    width: 220px;
+    height: 40px;
+    padding: 0 12px 0 36px;
+    background-color: var(--card);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-btn);
+    font-size: var(--text-sm);
+    color: var(--ink);
+  }
+
+  .header-search__input::placeholder {
+    color: var(--ink-2);
+  }
+
+  .header-search__input:focus {
+    border-color: var(--indigo);
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-btn);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .icon-btn:hover {
+    background-color: var(--sand);
+    color: var(--ink);
+  }
+
+  /* Theme toggle icon swap (CSS-driven to prevent load flicker) */
+  .theme-toggle {
+    border: 1px solid var(--rule);
+  }
+
+  .theme-icon--sun {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .theme-icon--moon {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .theme-icon--sun {
+    display: block;
+  }
+
+  /* Simple Mobile Navigation Drawer */
+  .mobile-drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--paper);
+    overflow-y: auto;
+  }
+
+  .mobile-drawer[hidden] {
+    display: none;
+  }
+
+  .mobile-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: var(--header-height);
+    padding-inline: var(--container-pad);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .mobile-drawer__body {
+    padding: 16px var(--container-pad) 32px;
+  }
+
+  .mobile-drawer__list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .mobile-drawer__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding-block: 10px;
+    border-bottom: 1px solid var(--rule);
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  .mobile-drawer__link[aria-current='page'] {
+    color: var(--indigo);
+    font-weight: 600;
+  }
+
+  .mobile-drawer__summary {
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .mobile-drawer__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .mobile-drawer__sublist {
+    list-style: none;
+    padding: 8px 0 8px 14px;
+    border-bottom: 1px solid var(--rule);
+    background-color: var(--sand);
+    border-radius: 0 0 var(--radius-well) var(--radius-well);
+  }
+
+  .mobile-drawer__sublink {
+    display: flex;
+    align-items: center;
+    min-height: 42px;
+    padding: 6px 10px;
+    color: var(--ink);
+    font-size: var(--text-ui);
+    text-decoration: none;
+  }
+
+  .mobile-drawer__sublink:hover {
+    color: var(--indigo);
+  }
+
+  .mobile-drawer__meta {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mobile-drawer__meta a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    color: var(--ink-2);
+    font-size: var(--text-sm);
+    text-decoration: none;
+  }
+
+  .mobile-drawer__meta a:hover {
+    color: var(--indigo);
+    text-decoration: underline;
+  }
+
+  :global(body.drawer-open) {
+    overflow: hidden;
+  }
+
+  /* Tablet (>= 700px): show inline search bar, hide mobile search icon */
+  @media (min-width: 700px) {
+    .header-search {
+      display: flex;
+    }
+
+    .mobile-search-link {
+      display: none;
+    }
+  }
+
+  /* Desktop (>= 1024px): show full desktop nav, hide hamburger */
+  @media (min-width: 1024px) {
+    .desktop-nav {
+      display: block;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .header-search__input {
+      width: 280px;
+    }
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+import StaticLayout from '../layouts/StaticLayout.astro';
+import Breadcrumbs from '../components/layout/Breadcrumbs.astro';
+import { siteConfig } from '../config/site.mjs';
+
+const isReviewed = siteConfig.launch?.legalPagesReviewed === true;
+---
+
+<StaticLayout
+  title="Terms & Conditions"
+  description={`Terms of use for browsing ${siteConfig.brandName}.`}
+  heading="Terms & Conditions"
+  kicker="Policy"
+  canonicalPath="/terms/"
+  noindex={!isReviewed}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Terms & Conditions' },
+    ]}
+  />
+
+  {!isReviewed && (
+    <div class="surface-card legal-draft-notice" role="note">
+      <strong>Informational draft:</strong> This page requires operator review before public launch
+      and is not certified legal advice.
+    </div>
+  )}
+
+  <p>
+    By accessing {siteConfig.brandName}, you agree to use this website for lawful, personal
+    informational purposes in accordance with the terms outlined below.
+  </p>
+
+  <h2>Informational nature of content</h2>
+  <p>
+    All deal listings, buying guides, product comparisons, and editorial notes published on{' '}
+    {siteConfig.brandName} are provided for general shopping discovery and informational purposes.
+    We do not sell products directly, process payments, or fulfil orders.
+  </p>
+
+  <h2>Prices, availability, and third-party retailers</h2>
+  <p>
+    Prices and offers displayed on this site reflect manual checks performed on the date noted on
+    each listing. Retailer prices, bank discounts, stock levels, shipping fees, and warranty terms
+    can change without notice. Any purchase you make is governed solely by the terms of the
+    third-party retailer where you complete the transaction.
+  </p>
+
+  <h2>Intellectual property</h2>
+  <p>
+    Original editorial copy, buying guides, comparisons, and site layout belong to{' '}
+    {siteConfig.brandName}. Product names, brand names, and store trademarks belong to their
+    respective owners and are used strictly for identification.
+  </p>
+
+  <h2>Changes to these terms</h2>
+  <p>
+    We may update these terms as the publication evolves. Continued use of the site after updates
+    are published constitutes acceptance of the revised terms.
+  </p>
+</StaticLayout>
+
+<style>
+  .legal-draft-notice {
+    padding: 14px 16px;
+    margin-bottom: 24px;
+    border-left: 3px solid var(--marigold);
+    font-size: var(--text-sm);
+    color: var(--ink-2);
+  }
+</style>

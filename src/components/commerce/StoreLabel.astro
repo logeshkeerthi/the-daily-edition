@@ -1,0 +1,32 @@
+---
+interface Props {
+  storeSlug: string;
+  storeName: string;
+  linked?: boolean;
+}
+
+const { storeSlug, storeName, linked = false } = Astro.props;
+---
+
+{linked ? (
+  <a href={`/store/${storeSlug}/`} class="kicker store-label store-label--link">
+    {storeName}
+  </a>
+) : (
+  <span class="kicker store-label">{storeName}</span>
+)}
+
+<style>
+  .store-label {
+    color: var(--ink-2);
+  }
+
+  .store-label--link {
+    text-decoration: none;
+  }
+
+  .store-label--link:hover {
+    color: var(--indigo);
+    text-decoration: underline;
+  }
+</style>

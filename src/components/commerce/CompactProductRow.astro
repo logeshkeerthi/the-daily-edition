@@ -1,0 +1,159 @@
+---
+import type { EnrichedProduct } from '../../lib/types';
+import ProductImage from './ProductImage.astro';
+import StoreLabel from './StoreLabel.astro';
+import SponsoredDisclosure from './SponsoredDisclosure.astro';
+import PriceDisplay from './PriceDisplay.astro';
+import SavingsDisplay from './SavingsDisplay.astro';
+import PriceCheckedTimestamp from './PriceCheckedTimestamp.astro';
+import AffiliateLink from './AffiliateLink.astro';
+
+interface Props {
+  product: EnrichedProduct;
+}
+
+const { product } = Astro.props;
+const altText = product.imageAlt || product.title;
+---
+
+<article class:list={['compact-row', { 'compact-row--expired': product.expired }]}>
+  <a href={product.url} class="compact-row__thumb" tabindex="-1" aria-hidden="true">
+    <ProductImage src={product.image} alt={altText} aspect="thumb" expired={product.expired} />
+  </a>
+
+  <div class="compact-row__info">
+    <div class="compact-row__meta">
+      {product.sponsored && (
+        <SponsoredDisclosure sponsored={true} sponsorName={product.sponsorName} variant="tag" />
+      )}
+      <StoreLabel storeSlug={product.store} storeName={product.storeName} />
+      <span class="compact-row__sep" aria-hidden="true">&middot;</span>
+      <PriceCheckedTimestamp priceCheckedAt={product.priceCheckedAt} compact={true} />
+    </div>
+
+    <h3 class="compact-row__title">
+      <a href={product.url}>{product.title}</a>
+    </h3>
+  </div>
+
+  <div class="compact-row__end">
+    <div class="compact-row__pricing">
+      <PriceDisplay price={product.price} originalPrice={product.originalPrice} size="sm" />
+      <SavingsDisplay price={product.price} originalPrice={product.originalPrice} />
+    </div>
+
+    <AffiliateLink
+      href={product.link}
+      label={`View ${product.title} at ${product.storeName} (opens in a new tab)`}
+      class="compact-row__ext"
+    >
+      <span class="sr-only">View at {product.storeName}</span>
+      <span aria-hidden="true">&#8599;</span>
+    </AffiliateLink>
+  </div>
+</article>
+
+<style>
+  .compact-row {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 10px 14px;
+    align-items: center;
+    padding-block: 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  @media (min-width: 700px) {
+    .compact-row {
+      grid-template-columns: 64px minmax(0, 1fr) auto;
+    }
+  }
+
+  .compact-row__thumb {
+    display: block;
+    text-decoration: none;
+  }
+
+  .compact-row__info {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .compact-row__meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+  }
+
+  .compact-row__sep {
+    color: var(--muted-state);
+    font-size: var(--text-xs);
+  }
+
+  .compact-row__title {
+    font-family: var(--font-sans);
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  .compact-row__title a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .compact-row__title a:hover {
+    color: var(--indigo);
+    text-decoration: underline;
+  }
+
+  .compact-row__end {
+    grid-column: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  @media (min-width: 700px) {
+    .compact-row__end {
+      grid-column: auto;
+      justify-content: flex-end;
+    }
+  }
+
+  .compact-row__pricing {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 8px;
+  }
+
+  .compact-row__ext {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-well);
+    background-color: var(--card);
+    color: var(--indigo);
+    font-weight: 600;
+    text-decoration: none;
+    flex-shrink: 0;
+  }
+
+  .compact-row__ext:hover {
+    border-color: var(--btn-primary-bg);
+    background-color: var(--btn-primary-bg);
+    color: var(--btn-primary-text);
+  }
+
+  .compact-row--expired {
+    opacity: 0.78;
+  }
+</style>

@@ -1,0 +1,44 @@
+---
+import StaticLayout from '../layouts/StaticLayout.astro';
+import Breadcrumbs from '../components/layout/Breadcrumbs.astro';
+import { siteConfig } from '../config/site.mjs';
+---
+
+<StaticLayout
+  title="Page Not Found"
+  description={`The page you requested could not be found on ${siteConfig.brandName}.`}
+  heading="Page not found"
+  kicker="404"
+  canonicalPath="/404/"
+  noindex={true}
+>
+  <Breadcrumbs
+    slot="breadcrumbs"
+    items={[
+      { label: 'Home', href: '/' },
+      { label: 'Page not found' },
+    ]}
+  />
+
+  <p>
+    The deal, buying guide, or page you were looking for may have been retired or moved. You can
+    search the active catalogue or jump to a section below.
+  </p>
+
+  <div class="not-found-actions">
+    <a href="/search/" class="btn btn--primary">Search catalogue</a>
+    <a href="/deals/" class="btn btn--secondary">Browse all deals</a>
+    <a href="/guides/" class="btn btn--secondary">Buying guides</a>
+    <a href="/store/" class="btn btn--secondary">Supported stores</a>
+    <a href="/" class="btn btn--secondary">Homepage</a>
+  </div>
+</StaticLayout>
+
+<style>
+  .not-found-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 24px;
+  }
+</style>

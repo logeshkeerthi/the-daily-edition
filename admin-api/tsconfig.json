@@ -1,0 +1,26 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/workers-types"],
+    "strict": true,
+    "noEmit": true,
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": false,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": [
+    "src/**/*.ts",
+    "../src/lib/types.ts",
+    "../src/lib/format.ts",
+    "../src/lib/validation.ts",
+    "../src/lib/editorial-core.ts",
+    "../src/lib/taxonomy-validation.ts",
+    "../src/config/site.mjs"
+  ]
+}

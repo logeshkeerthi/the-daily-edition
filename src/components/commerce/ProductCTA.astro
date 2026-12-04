@@ -1,0 +1,40 @@
+---
+import AffiliateLink from './AffiliateLink.astro';
+
+interface Props {
+  href: string;
+  storeName: string;
+  productTitle: string;
+  expired?: boolean;
+  fullWidth?: boolean;
+  compact?: boolean;
+}
+
+const {
+  href,
+  storeName,
+  productTitle,
+  expired = false,
+  fullWidth = false,
+  compact = false,
+} = Astro.props;
+
+const buttonText = expired
+  ? compact
+    ? `Current price at ${storeName}`
+    : `Check current price at ${storeName}`
+  : `View at ${storeName}`;
+---
+
+<AffiliateLink
+  href={href}
+  label={`${buttonText} for ${productTitle} (opens in a new tab)`}
+  class:list={[
+    'btn',
+    expired ? 'btn--secondary' : 'btn--primary',
+    { 'btn--full': fullWidth, 'btn--compact': compact },
+  ]}
+>
+  <span>{buttonText}</span>
+  <span aria-hidden="true">&#8599;</span>
+</AffiliateLink>
